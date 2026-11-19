@@ -1,0 +1,5 @@
+base: base.yaml
+name: mbv3s_noshift
+model:
+  backbone: mobilenet_v3_small
+  shift: none

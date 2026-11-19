@@ -1,0 +1,22 @@
+# THETIS 12 shot types -> 5 major stroke classes.
+# UNVERIFIED: the fine-grained names below are from memory of the THETIS paper.
+# Day 1 task: check them against the actual folder/file names and record per-class clip counts.
+classes: [forehand, backhand, serve, volley, smash]
+
+map:
+  forehand_flat: forehand
+  forehand_open_stands: forehand
+  forehand_slice: forehand
+  backhand: backhand
+  backhand_two_hands: backhand
+  backhand_slice: backhand
+  service_flat: serve
+  service_kick: serve
+  service_slice: serve
+  forehand_volley: volley
+  backhand_volley: volley
+  smash: smash
+
+# Expected imbalance if THETIS is balanced across the 12 types (165 clips each):
+# forehand 495, backhand 495, serve 495, volley 330, smash 165.
+# Report macro-F1 and per-class recall, not just accuracy.

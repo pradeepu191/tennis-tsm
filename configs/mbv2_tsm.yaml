@@ -1,0 +1,5 @@
+base: base.yaml
+name: mbv2_tsm
+model:
+  backbone: mobilenet_v2
+  shift: causal

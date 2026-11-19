@@ -1,0 +1,36 @@
+# Shared defaults. Experiment configs set `base: base.yaml` and override a few keys.
+seed: 0
+
+data:
+  frames_root: /path/to/frames        # override locally or with --frames-root
+  splits: data/splits/subjects.json
+  label_map: data/label_map.yaml
+  num_frames: 8                        # ablation: 8 vs 16
+  resolution: 224
+  sampling: uniform                    # uniform segments over the clip
+
+model:
+  backbone: mobilenet_v2               # mobilenet_v2 | mobilenet_v3_small | resnet18
+  pretrained: imagenet
+  shift: none                          # none | causal
+  shift_div: 8                         # fraction of channels shifted = 1/shift_div
+  num_classes: 5
+
+train:
+  epochs: 30
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0005
+  optimizer: sgd
+  momentum: 0.9
+  scheduler: cosine
+  num_workers: 4
+
+eval:
+  prefix_fractions: [0.25, 0.5, 0.75, 1.0]
+
+bench:
+  device: cpu
+  warmup_frames: 20
+  timed_frames: 200
+  include_preprocessing: true
