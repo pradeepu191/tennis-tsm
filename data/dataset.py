@@ -2,33 +2,64 @@
 import csv
 import json
 import os
+import random
 
+import numpy as np
 import torch
+import torch.nn.functional as F
 import yaml
 from PIL import Image
 from torch.utils.data import Dataset
+
+MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
+STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
 
 def sample_indices(num_available, num_frames, prefix_fraction=1.0):
     """Uniformly sample `num_frames` indices from the first `prefix_fraction` of a clip.
 
-    prefix_fraction < 1 is the early-recognition setting: frames past the cutoff are never seen.
-    Indices are 0-based and in temporal order.
+    Frame i is the center of the i-th of `num_frames` equal segments, so the result is
+    deterministic. prefix_fraction < 1 is the "resample" early-recognition setting: frames
+    past the cutoff are never seen. Indices are 0-based and in temporal order.
     """
     usable = max(1, int(num_available * prefix_fraction))
     indices = []
     for i in range(num_frames):
-        # center of the i-th of num_frames equal segments
         indices.append(min(usable - 1, int((i + 0.5) * usable / num_frames)))
     return indices
 
 
+def crop_and_resize(frames, train, resolution, hflip):
+    """Apply ONE spatial transform to every frame of a clip.
+
+    frames: (T, 3, H, W) float in [0, 1]. Using the same crop for all frames keeps the motion
+    intact, which per-frame random crops would destroy.
+    Eval: center square crop of the full height. Train: random square crop of 75-100% of it.
+    """
+    _, _, h, w = frames.shape
+    if train:
+        side = int(h * random.uniform(0.75, 1.0))
+        top = random.randint(0, h - side)
+        left = random.randint(0, w - side)
+    else:
+        side = h
+        top = 0
+        left = (w - side) // 2
+    frames = frames[:, :, top : top + side, left : left + side]
+    frames = F.interpolate(frames, size=(resolution, resolution), mode="bilinear", antialias=True, align_corners=False)
+    if train and hflip and random.random() < 0.5:
+        frames = frames.flip(-1)
+    return (frames - MEAN) / STD
+
+
 class StrokeClips(Dataset):
-    def __init__(self, cfg, split, transform, prefix_fraction=1.0):
+    def __init__(self, cfg, split, train=False, prefix_fraction=1.0):
         data_cfg = cfg["data"]
-        self.root = data_cfg["frames_root"]
+        self.root = os.path.expanduser(data_cfg["frames_root"])
         self.num_frames = data_cfg["num_frames"]
-        self.transform = transform
+        self.resolution = data_cfg["resolution"]
+        self.train = train
+        self.hflip = cfg["train"].get("hflip", False)
         self.prefix_fraction = prefix_fraction
 
         with open(data_cfg["splits"]) as f:
@@ -37,10 +68,14 @@ class StrokeClips(Dataset):
             self.classes = yaml.safe_load(f)["classes"]
 
         self.clips = []
+        self.meta = []
         with open(os.path.join(self.root, "index.csv")) as f:
             for row in csv.DictReader(f):
                 if int(row["subject"]) in subjects:
                     self.clips.append((row["clip_id"], self.classes.index(row["label"]), int(row["num_frames"])))
+                    self.meta.append(row)
+        if len(self.clips) == 0:
+            raise RuntimeError(f"no clips for split '{split}' under {self.root}")
 
     def __len__(self):
         return len(self.clips)
@@ -50,8 +85,6 @@ class StrokeClips(Dataset):
         frames = []
         for idx in sample_indices(available, self.num_frames, self.prefix_fraction):
             image = Image.open(os.path.join(self.root, clip_id, f"{idx + 1:06d}.jpg")).convert("RGB")
-            frames.append(self.transform(image))
-        # (T, C, H, W)
-        # TODO: spatial augmentation must use the same crop/flip for every frame in a clip.
-        # TODO: horizontal flip swaps handedness. Decide whether it is label-preserving here.
-        return torch.stack(frames), label
+            frames.append(torch.from_numpy(np.asarray(image).copy()))
+        clip = torch.stack(frames).permute(0, 3, 1, 2).float() / 255.0  # (T, 3, H, W)
+        return crop_and_resize(clip, self.train, self.resolution, self.hflip), label

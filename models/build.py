@@ -14,9 +14,11 @@ def _wrap_mobilenet_v2(net, num_frames, shift_div):
 
 
 def _wrap_mobilenet_v3(net, num_frames, shift_div):
-    # TODO: decide insertion points (residual blocks only, to mirror MobileNetV2) and note
-    # how SE layers interact with the shifted channels.
-    raise NotImplementedError
+    # Same rule as MobileNetV2: residual blocks only, shift the input of the block's first layer.
+    # The squeeze-excite layers sit after the shifted conv, so they see mixed-time features.
+    for block in net.features:
+        if isinstance(block, torchvision.models.mobilenetv3.InvertedResidual) and block.use_res_connect:
+            block.block[0] = CausalShift(block.block[0], num_frames, shift_div)
 
 
 def _wrap_resnet(net, num_frames, shift_div):
@@ -32,11 +34,19 @@ class VideoClassifier(nn.Module):
         self.backbone = backbone
         self.num_frames = num_frames
 
-    def forward(self, clips):
-        # clips: (N, T, C, H, W) -> per-frame logits -> mean over time
+    def forward_frames(self, clips):
+        """clips: (N, T, C, H, W) -> per-frame logits (N, T, K).
+
+        With causal shift (or no shift), the logits at frame t depend only on frames <= t.
+        The early-recognition eval relies on that.
+        """
         n, t = clips.shape[:2]
         logits = self.backbone(clips.flatten(0, 1))
-        return logits.view(n, t, -1).mean(dim=1)
+        return logits.view(n, t, -1)
+
+    def forward(self, clips):
+        # consensus: mean of per-frame logits over time
+        return self.forward_frames(clips).mean(dim=1)
 
 
 def build_model(cfg):

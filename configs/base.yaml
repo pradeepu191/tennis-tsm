@@ -2,7 +2,7 @@
 seed: 0
 
 data:
-  frames_root: /path/to/frames        # override locally or with --frames-root
+  frames_root: ~/data/thetis_frames    # override locally with --frames-root
   splits: data/splits/subjects.json
   label_map: data/label_map.yaml
   num_frames: 8                        # ablation: 8 vs 16
@@ -17,14 +17,13 @@ model:
   num_classes: 5
 
 train:
-  epochs: 30
-  batch_size: 16
-  lr: 0.001
+  epochs: 25
+  batch_size: 8                        # clips. 8 clips x 8 frames = 64 images per step, about 5 GB
+  lr: 0.00125
   weight_decay: 0.0005
-  optimizer: sgd
   momentum: 0.9
-  scheduler: cosine
   num_workers: 4
+  hflip: false                         # a flip mirrors handedness, off until we decide it is safe
 
 eval:
   prefix_fractions: [0.25, 0.5, 0.75, 1.0]
