@@ -8,6 +8,10 @@ Method: mean absolute difference between consecutive downsampled grayscale frame
 the onset is where that signal last rises through baseline + `frac` * (peak - baseline) before
 its peak. A heuristic: spot-check it (--montage) before trusting it.
 
+Checked on 20 random clips (frac 0.3): groundstrokes and volleys land at the start of the
+backswing. For serves and smashes the slow ball toss carries little motion, so the onset marks
+the start of the racket swing, not the toss; report serve/smash earliness with that caveat.
+
 Usage: python data/onset.py --frames-root ~/data/thetis_frames            # writes onsets.csv
        python data/onset.py --frames-root ~/data/thetis_frames --montage out.jpg --clips 20
 """
@@ -44,7 +48,11 @@ def motion_energy(clip_dir):
         gray = cv2.resize(gray, (64, 48), interpolation=cv2.INTER_AREA).astype(np.float32)
         energy.append(0.0 if prev is None else float(np.abs(gray - prev).mean()))
         prev = gray
-    if len(energy) > 1:
+    # Some THETIS clips start with one corrupted frame (e.g. a green frame from another scene),
+    # so both differences that touch frame 0 are unreliable: copy the first clean value.
+    if len(energy) > 2:
+        energy[0] = energy[1] = energy[2]
+    elif len(energy) > 1:
         energy[0] = energy[1]
     return energy
 
