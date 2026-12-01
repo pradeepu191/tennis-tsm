@@ -28,7 +28,10 @@ def pick_device(name="auto"):
 def git_commit():
     result = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     commit = result.stdout.strip() or "unknown"
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True)
+    # results/ is excluded: evaluation itself appends to the tracked results/runs.csv, which
+    # would otherwise mark every run after the first as "-dirty" although the code is unchanged.
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":!results"],
+                           cwd=ROOT, capture_output=True, text=True)
     if dirty.stdout.strip():
         commit += "-dirty"
     return commit

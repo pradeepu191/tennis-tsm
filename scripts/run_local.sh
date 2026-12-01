@@ -30,16 +30,16 @@ for seed in $SEEDS; do
     if [ -f "$ckpt" ]; then echo "skip $name (checkpoint exists)"; continue; fi
     echo "=== $name  $(date '+%H:%M:%S')"
     $PY train.py --config "configs/$config.yaml" --frames-root "$FRAMES" --seed "$seed" --tag "$TAG" \
-        --workers "$WORKERS" 2>&1 | grep -v Warning | tee "logs/$name.log"
-    $PY eval/classify.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --notes "$TAG" 2>&1 | grep -v Warning | tee -a "logs/$name.log"
-    $PY eval/prefix.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --align onset 2>&1 | grep -v Warning | tee -a "logs/$name.log"
-    $PY eval/errors.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" 2>&1 | grep -v Warning >> "logs/$name.log"
+        --workers "$WORKERS" 2>&1 | grep --line-buffered -v Warning | tee "logs/$name.log"
+    $PY eval/classify.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --notes "$TAG" 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
+    $PY eval/prefix.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --align onset 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
+    $PY eval/errors.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" 2>&1 | grep --line-buffered -v Warning >> "logs/$name.log"
   done
 done
 
 # streaming latency on CPU, 1 and 4 threads (weights do not affect timing)
 for config in mbv2_noshift mbv2_tsm mbv3s_noshift mbv3s_tsm; do
   for threads in 1 4; do
-    $PY bench/latency.py --config "configs/$config.yaml" --threads "$threads" --notes "$TAG" 2>&1 | grep -v Warning
+    $PY bench/latency.py --config "configs/$config.yaml" --threads "$threads" --notes "$TAG" 2>&1 | grep --line-buffered -v Warning
   done
 done
