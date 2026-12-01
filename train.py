@@ -12,6 +12,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 
 from config import load_config
@@ -67,6 +68,11 @@ def main():
     num_classes = len(classes)
 
     model = build_model(cfg).to(device)
+    # TSM partial BN (ops/models.py TSN.train): every BatchNorm after the first keeps its
+    # pretrained statistics and affine parameters. The TSM paper freezes BN on small datasets.
+    frozen_bn = [m for m in model.modules() if isinstance(m, nn.BatchNorm2d)][1:] if train_cfg.get("partial_bn") else []
+    for m in frozen_bn:
+        m.weight.requires_grad = m.bias.requires_grad = False
     optimizer = torch.optim.SGD(
         model.parameters(),
         lr=train_cfg["lr"],
@@ -91,6 +97,8 @@ def main():
     for epoch in range(1, train_cfg["epochs"] + 1):
         start = time.time()
         model.train()
+        for m in frozen_bn:
+            m.eval()
         loss_sum, correct, seen = 0.0, 0, 0
         for clips, labels in train_loader:
             clips, labels = clips.to(device), labels.to(device)

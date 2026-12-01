@@ -1,0 +1,14 @@
+base: base.yaml
+name: mbv2_tsm_k400
+# Fine-tune from the official TSM MobileNetV2 Kinetics-400 checkpoint with the TSM repo's
+# small-dataset recipe: partial BN, dropout 0.8, lr 0.001 at batch 64 (linearly scaled to batch 8).
+model:
+  backbone: mobilenet_v2
+  shift: causal
+  pretrained: kinetics_tsm
+  pretrained_path: ~/data/pretrained/TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth
+  dropout: 0.8
+train:
+  hflip: true
+  partial_bn: true
+  lr: 0.000125
