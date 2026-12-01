@@ -79,8 +79,18 @@ class StrokeClips(Dataset):
         self.prefix_fraction = prefix_fraction
         self.onsets = onsets or {}  # clip_id -> swing onset frame (0-based); missing means 0
 
-        with open(data_cfg["splits"]) as f:
-            subjects = set(json.load(f)[split])
+        fold = data_cfg.get("fold")
+        if fold is not None and split in ("train", "val"):
+            # cross-validation: fold k is the validation set, the other folds are training data
+            with open(data_cfg["cv_splits"]) as f:
+                folds = json.load(f)["folds"]
+            subjects = set()
+            for k, members in enumerate(folds):
+                if (k == fold) == (split == "val"):
+                    subjects.update(members)
+        else:
+            with open(data_cfg["splits"]) as f:
+                subjects = set(json.load(f)[split])
         with open(data_cfg["label_map"]) as f:
             self.classes = yaml.safe_load(f)["classes"]
 
@@ -91,8 +101,28 @@ class StrokeClips(Dataset):
                 if int(row["subject"]) in subjects:
                     self.clips.append((row["clip_id"], self.classes.index(row["label"]), int(row["num_frames"])))
                     self.meta.append(row)
+        # Optional handedness canonicalization: mirror every clip of a left-handed subject, in
+        # train and eval alike, so the model only ever sees right-handed strokes.
+        self.mirror_subjects = set()
+        if data_cfg.get("canonicalize_handedness", False):
+            with open(data_cfg["handedness"]) as f:
+                for row in csv.DictReader(f):
+                    hand = row["hand"].strip().upper()
+                    if hand not in ("L", "R"):
+                        raise ValueError(f"{data_cfg['handedness']}: subject {row['subject']} has hand "
+                                         f"'{row['hand']}', expected L or R. Label every subject first.")
+                    if hand == "L":
+                        self.mirror_subjects.add(int(row["subject"]))
+            missing = subjects - set(self._labeled_subjects(data_cfg["handedness"]))
+            if missing:
+                raise ValueError(f"{data_cfg['handedness']} has no row for subjects {sorted(missing)}")
         if len(self.clips) == 0:
             raise RuntimeError(f"no clips for split '{split}' under {self.root}")
+
+    @staticmethod
+    def _labeled_subjects(path):
+        with open(path) as f:
+            return [int(row["subject"]) for row in csv.DictReader(f)]
 
     def __len__(self):
         return len(self.clips)
@@ -104,4 +134,7 @@ class StrokeClips(Dataset):
             image = Image.open(os.path.join(self.root, clip_id, f"{idx + 1:06d}.jpg")).convert("RGB")
             frames.append(torch.from_numpy(np.asarray(image).copy()))
         clip = torch.stack(frames).permute(0, 3, 1, 2).float() / 255.0  # (T, 3, H, W)
-        return crop_and_resize(clip, self.train, self.resolution, self.hflip), label
+        clip = crop_and_resize(clip, self.train, self.resolution, self.hflip)
+        if int(self.meta[i]["subject"]) in self.mirror_subjects:
+            clip = clip.flip(-1)
+        return clip, label

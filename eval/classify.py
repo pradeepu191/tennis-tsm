@@ -54,7 +54,8 @@ def main():
     for row in result["confusion"]:
         print("  ", row)
 
-    result.update({"config": cfg["name"], "split": args.split, "classes": classes,
+    result.update({"base_config": cfg.get("base_name", cfg["name"]), "fold": cfg["data"].get("fold"), "seed": cfg["seed"],
+                   "config": cfg["name"], "split": args.split, "classes": classes,
                    "train_commit": checkpoint["commit"], "epoch": checkpoint["epoch"]})
     out_path = os.path.join(ROOT, "results", f"{cfg['name']}_{args.split}.json")
     with open(out_path, "w") as f:

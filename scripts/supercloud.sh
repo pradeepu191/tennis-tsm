@@ -3,7 +3,10 @@
 #
 # Submit from the repo root on a login node:
 #   mkdir -p logs
-#   sbatch scripts/supercloud.sh mbv2_tsm
+#   sbatch scripts/supercloud.sh mbv2_tsm            # the fixed train/val split
+#   sbatch scripts/supercloud.sh mbv2_tsm 2          # cross-validation fold 2
+#   sbatch scripts/supercloud.sh mbv2_tsm 2 1        # fold 2, seed 1
+#   sbatch scripts/supercloud.sh mbv2_tsm - 1        # fixed split, seed 1
 #
 # The THETIS videos live in ~/data/thetis (1,980 files of about 2 MB, fine for the shared
 # filesystem). Frames are 170k small JPEGs, which the shared filesystem handles badly, so each
@@ -14,7 +17,13 @@
 #SBATCH -c 20
 #SBATCH -o logs/%x-%j.out
 
-CONFIG=${1:?usage: sbatch scripts/supercloud.sh <config name, e.g. mbv2_tsm>}
+CONFIG=${1:?usage: sbatch scripts/supercloud.sh <config name, e.g. mbv2_tsm> [fold|-] [seed]}
+FOLD=${2:--}
+SEED=${3:--}
+RUN=$CONFIG
+EXTRA=()
+if [ "$FOLD" != "-" ]; then RUN=${RUN}_f$FOLD; EXTRA+=(--fold "$FOLD"); fi
+if [ "$SEED" != "-" ]; then RUN=${RUN}_s$SEED; EXTRA+=(--seed "$SEED"); fi
 VIDEOS=${THETIS_VIDEOS:-$HOME/data/thetis}
 FRAMES=$TMPDIR/thetis_frames
 
@@ -25,8 +34,8 @@ set -eo pipefail
 python -c "import torch; print('torch', torch.__version__, '| cuda', torch.cuda.is_available())"
 
 python data/extract_frames.py --src "$VIDEOS" --out "$FRAMES" --workers 20
-python train.py --config "configs/$CONFIG.yaml" --frames-root "$FRAMES" --workers 16
+python train.py --config "configs/$CONFIG.yaml" --frames-root "$FRAMES" --workers 16 "${EXTRA[@]}"
 
 for script in classify prefix errors; do
-    python "eval/$script.py" --ckpt "checkpoints/$CONFIG/best.pt" --split val --frames-root "$FRAMES"
+    python "eval/$script.py" --ckpt "checkpoints/$RUN/best.pt" --split val --frames-root "$FRAMES"
 done

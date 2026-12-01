@@ -42,18 +42,14 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--epochs", type=int, help="override train.epochs (smoke tests)")
     parser.add_argument("--batch-size", type=int, help="override train.batch_size (smoke tests only)")
+    parser.add_argument("--seed", type=int, help="override the config seed, adds _s<seed> to the run name")
+    parser.add_argument("--fold", type=int, help="cross-validation fold (0-4), adds _f<fold> to the run name")
     parser.add_argument("--workers", type=int, help="override train.num_workers")
     parser.add_argument("--no-pretrained", action="store_true", help="skip the ImageNet download (smoke tests)")
-    parser.add_argument("--seed", type=int, help="override cfg seed; the run name gets a _s<seed> suffix")
     parser.add_argument("--tag", help="suffix for the run name, e.g. the device, so runs never overwrite each other")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    if args.seed is not None:
-        cfg["seed"] = args.seed
-        cfg["name"] += f"_s{args.seed}"
-    if args.tag:
-        cfg["name"] += f"_{args.tag}"
     if args.frames_root:
         cfg["data"]["frames_root"] = args.frames_root
     if args.epochs:
@@ -64,6 +60,15 @@ def main():
         cfg["train"]["num_workers"] = args.workers
     if args.no_pretrained:
         cfg["model"]["pretrained"] = "none"
+    cfg["base_name"] = cfg["name"]
+    if args.fold is not None:
+        cfg["data"]["fold"] = args.fold
+        cfg["name"] += f"_f{args.fold}"
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+        cfg["name"] += f"_s{args.seed}"
+    if args.tag:
+        cfg["name"] += f"_{args.tag}"
     train_cfg = cfg["train"]
 
     random.seed(cfg["seed"])
