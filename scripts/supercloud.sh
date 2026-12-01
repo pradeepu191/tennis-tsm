@@ -14,13 +14,13 @@
 #SBATCH -c 20
 #SBATCH -o logs/%x-%j.out
 
-set -euo pipefail
 CONFIG=${1:?usage: sbatch scripts/supercloud.sh <config name, e.g. mbv2_tsm>}
 VIDEOS=${THETIS_VIDEOS:-$HOME/data/thetis}
 FRAMES=$TMPDIR/thetis_frames
 
 source /etc/profile
-module load ${ANACONDA_MODULE:-anaconda/2023a}
+module load ${ANACONDA_MODULE:-anaconda/Python-ML-2025a}
+set -eo pipefail
 
 python -c "import torch; print('torch', torch.__version__, '| cuda', torch.cuda.is_available())"
 
