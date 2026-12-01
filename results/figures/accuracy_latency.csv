@@ -1,0 +1,5 @@
+config,runs,accuracy_mean,accuracy_std,latency_ms,gmacs
+mbv2_noshift,3,0.7257,0.0228,10.865,0.3262
+mbv2_tsm,3,0.7338,0.0197,10.844,0.3262
+mbv3s_noshift,3,0.7164,0.0191,10.057,0.0615
+mbv3s_tsm,3,0.6991,0.0256,10.103,0.0615
