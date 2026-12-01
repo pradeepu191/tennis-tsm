@@ -21,11 +21,12 @@ import statistics
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "results")
+TAG = ""  # run-name tag from train.py --tag (e.g. "_mps"); set by --tag
 
 
 def run_files(config, suffix):
     """Map (fold, seed) -> path for files named <config>_f<fold>[_s<seed>]<suffix>."""
-    pattern = re.compile("^" + re.escape(config) + r"_f(\d+)(?:_s(\d+))?" + re.escape(suffix) + "$")
+    pattern = re.compile("^" + re.escape(config) + r"_f(\d+)(?:_s(\d+))?" + re.escape(TAG + suffix) + "$")
     found = {}
     for name in sorted(os.listdir(RESULTS)):
         match = pattern.match(name)
@@ -54,6 +55,17 @@ def load_prefix(config, split):
     return table
 
 
+def load_prefix_by_run(config, split):
+    """Map (fold, seed) -> {(mode, fraction): accuracy}."""
+    runs = {}
+    for (fold, seed), path in run_files(config, f"_prefix_{split}.csv").items():
+        with open(path) as f:
+            # unsuffixed files are seed 0, as in load_runs
+            runs[(fold, seed or 0)] = {(row["mode"], float(row["fraction"])): float(row["accuracy"])
+                                       for row in csv.DictReader(f)}
+    return runs
+
+
 def mean_std(values):
     if len(values) < 2:
         return f"{values[0]:.3f}"
@@ -63,8 +75,11 @@ def mean_std(values):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--split", default="val", choices=["val", "test"])
+    parser.add_argument("--tag", default="", help="only runs trained with train.py --tag TAG, e.g. mps")
     parser.add_argument("configs", nargs="+")
     args = parser.parse_args()
+    global TAG
+    TAG = f"_{args.tag}" if args.tag else ""
     configs, split = args.configs, args.split
     print(f"split: {split}")
 
@@ -127,6 +142,21 @@ def main():
                 values = prefix[config].get((mode, fraction))
                 cells.append(f"{statistics.mean(values):18.3f}" if values else f"{'-':>18s}")
             print(f"   {mode:9s} {fraction:8.2f} " + " ".join(cells))
+
+    # same fold-level paired difference as above, at each observed fraction (stream = online TSM protocol)
+    by_run = {config: load_prefix_by_run(config, split) for config in configs}
+    for other in configs[1:]:
+        shared = sorted(set(by_run[first]) & set(by_run[other]))
+        folds = sorted(set(fold for fold, _ in shared))
+        if len(folds) < 2:
+            continue
+        print(f"\n== early recognition, paired: {first} minus {other}, stream mode, seeds averaged within fold")
+        for fraction in sorted(set(f for key in shared for m, f in by_run[first][key] if m == "stream")):
+            per_fold = [statistics.mean(by_run[first][key][("stream", fraction)] - by_run[other][key][("stream", fraction)]
+                                        for key in shared if key[0] == fold) for fold in folds]
+            stderr = statistics.stdev(per_fold) / len(per_fold) ** 0.5
+            print(f"   fraction {fraction:.2f} | mean diff {statistics.mean(per_fold):+.3f} (std err {stderr:.3f}) | "
+                  f"first ahead in {sum(d > 0 for d in per_fold)} of {len(per_fold)} folds")
 
 
 if __name__ == "__main__":
