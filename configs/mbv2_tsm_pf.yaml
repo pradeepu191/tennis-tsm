@@ -1,7 +1,0 @@
-base: base.yaml
-name: mbv2_tsm_pf
-model:
-  backbone: mobilenet_v2
-  shift: causal
-train:
-  loss: per_frame

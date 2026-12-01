@@ -19,21 +19,6 @@ from engine import git_commit, make_loader, metrics, pick_device, predict
 from models import build_model
 
 
-def clip_loss(frame_logits, labels, kind):
-    """kind "clip": CE on the mean of all T frame logits (TSN/TSM consensus).
-    kind "per_frame": mean over t of CE on the running mean of frames 0..t, i.e. the prediction
-    a causal stream would show at every step, so early frames are trained to be decisive too.
-    """
-    if kind == "clip":
-        return F.cross_entropy(frame_logits.mean(dim=1), labels)
-    if kind == "per_frame":
-        t = frame_logits.shape[1]
-        steps = torch.arange(1, t + 1, device=frame_logits.device, dtype=frame_logits.dtype).view(1, t, 1)
-        running = frame_logits.cumsum(dim=1) / steps
-        return F.cross_entropy(running.flatten(0, 1), labels.repeat_interleave(t))
-    raise ValueError(f"unknown train.loss {kind}")
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
@@ -109,9 +94,8 @@ def main():
         loss_sum, correct, seen = 0.0, 0, 0
         for clips, labels in train_loader:
             clips, labels = clips.to(device), labels.to(device)
-            frame_logits = model.forward_frames(clips)
-            logits = frame_logits.mean(dim=1)
-            loss = clip_loss(frame_logits, labels, train_cfg.get("loss", "clip"))
+            logits = model(clips)
+            loss = F.cross_entropy(logits, labels)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()

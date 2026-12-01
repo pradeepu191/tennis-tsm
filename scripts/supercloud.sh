@@ -36,6 +36,6 @@ python -c "import torch; print('torch', torch.__version__, '| cuda', torch.cuda.
 python data/extract_frames.py --src "$VIDEOS" --out "$FRAMES" --workers 20
 python train.py --config "configs/$CONFIG.yaml" --frames-root "$FRAMES" --workers 16 "${EXTRA[@]}"
 
-python eval/classify.py --ckpt "checkpoints/$RUN/best.pt" --split val --frames-root "$FRAMES"
-python eval/prefix.py --ckpt "checkpoints/$RUN/best.pt" --split val --frames-root "$FRAMES"
-python eval/errors.py --ckpt "checkpoints/$RUN/best.pt" --split val --frames-root "$FRAMES"
+for script in classify prefix errors; do
+    python "eval/$script.py" --ckpt "checkpoints/$RUN/best.pt" --split val --frames-root "$FRAMES"
+done

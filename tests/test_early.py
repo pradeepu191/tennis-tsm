@@ -1,31 +1,17 @@
-"""Early-recognition helpers: per-frame loss, prefix cutoff, earliness.
+"""Early-recognition helpers: prefix cutoff and earliness.
 Run: python -m pytest tests/"""
 import importlib.util
 import os
 import sys
 
-import torch
-import torch.nn.functional as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from data.dataset import prefix_cutoff, sample_indices  # noqa: E402
-from train import clip_loss  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("prefix", os.path.join(ROOT, "eval", "prefix.py"))
 prefix = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(prefix)
-
-
-def test_clip_loss_matches_original():
-    logits, labels = torch.randn(4, 8, 5), torch.randint(0, 5, (4,))
-    assert torch.allclose(clip_loss(logits, labels, "clip"), F.cross_entropy(logits.mean(dim=1), labels))
-
-
-def test_per_frame_loss_is_mean_over_running_predictions():
-    logits, labels = torch.randn(2, 3, 5), torch.tensor([1, 4])
-    expected = sum(F.cross_entropy(logits[:, : t + 1].mean(dim=1), labels) for t in range(3)) / 3
-    assert torch.allclose(clip_loss(logits, labels, "per_frame"), expected, atol=1e-6)
 
 
 def test_prefix_cutoff():

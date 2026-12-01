@@ -3,15 +3,7 @@ mbv3s_noshift_hflip_f3_s0_mps,stream,0.25,2,0.4506,0.3775
 mbv3s_noshift_hflip_f3_s0_mps,stream,0.5,4,0.6235,0.5300
 mbv3s_noshift_hflip_f3_s0_mps,stream,0.75,6,0.7037,0.6288
 mbv3s_noshift_hflip_f3_s0_mps,stream,1.0,8,0.7130,0.6348
-mbv3s_noshift_hflip_f3_s0_mps,stream_onset,0.25,4.561728395061729,0.6389,0.5667
-mbv3s_noshift_hflip_f3_s0_mps,stream_onset,0.5,5.719135802469136,0.6944,0.6197
-mbv3s_noshift_hflip_f3_s0_mps,stream_onset,0.75,6.808641975308642,0.6944,0.6142
-mbv3s_noshift_hflip_f3_s0_mps,stream_onset,1.0,8.0,0.7130,0.6348
 mbv3s_noshift_hflip_f3_s0_mps,resample,0.25,8,0.4753,0.4141
 mbv3s_noshift_hflip_f3_s0_mps,resample,0.5,8,0.6420,0.5585
 mbv3s_noshift_hflip_f3_s0_mps,resample,0.75,8,0.7160,0.6517
 mbv3s_noshift_hflip_f3_s0_mps,resample,1.0,8,0.7130,0.6348
-mbv3s_noshift_hflip_f3_s0_mps,resample_onset,0.25,8,0.6944,0.6224
-mbv3s_noshift_hflip_f3_s0_mps,resample_onset,0.5,8,0.7130,0.6427
-mbv3s_noshift_hflip_f3_s0_mps,resample_onset,0.75,8,0.7130,0.6274
-mbv3s_noshift_hflip_f3_s0_mps,resample_onset,1.0,8,0.7130,0.6348

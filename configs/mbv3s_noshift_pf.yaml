@@ -1,7 +1,0 @@
-base: base.yaml
-name: mbv3s_noshift_pf
-model:
-  backbone: mobilenet_v3_small
-  shift: none
-train:
-  loss: per_frame

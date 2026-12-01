@@ -17,8 +17,6 @@ checkpoints/
 runs/
 wandb/
 lightning_logs/
-# Understand-Anything knowledge graph (local tool output)
-.ua/
 
 # python
 __pycache__/

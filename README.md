@@ -63,10 +63,6 @@ overwrites another run's results. `bash scripts/run_local.sh` trains and evaluat
 | mbv3s_noshift | MobileNetV3-Small | none |
 | mbv3s_tsm | MobileNetV3-Small | causal, 1/8 |
 
-`*_pf` configs are the same models trained with `train.loss: per_frame` (cross-entropy on the
-running causal prediction at every frame, for early recognition). Every new key defaults to the
-original behaviour, so the four configs above are unchanged.
-
 Ablations (frame count 8 vs 16, shift fraction) are overrides on `mbv2_tsm`.
 Stretch: ResNet-18 reference, INT8 quantization, continuous-stream detection.
 
