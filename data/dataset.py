@@ -62,8 +62,18 @@ class StrokeClips(Dataset):
         self.hflip = cfg["train"].get("hflip", False)
         self.prefix_fraction = prefix_fraction
 
-        with open(data_cfg["splits"]) as f:
-            subjects = set(json.load(f)[split])
+        fold = data_cfg.get("fold")
+        if fold is not None and split in ("train", "val"):
+            # cross-validation: fold k is the validation set, the other folds are training data
+            with open(data_cfg["cv_splits"]) as f:
+                folds = json.load(f)["folds"]
+            subjects = set()
+            for k, members in enumerate(folds):
+                if (k == fold) == (split == "val"):
+                    subjects.update(members)
+        else:
+            with open(data_cfg["splits"]) as f:
+                subjects = set(json.load(f)[split])
         with open(data_cfg["label_map"]) as f:
             self.classes = yaml.safe_load(f)["classes"]
 

@@ -5,6 +5,7 @@ data:
   frames_root: ~/data/thetis_frames    # override locally with --frames-root
   splits: data/splits/subjects.json
   label_map: data/label_map.yaml
+  cv_splits: data/splits/cv5.json      # used only when train.py is given --fold
   num_frames: 8                        # ablation: 8 vs 16
   resolution: 224
   sampling: uniform                    # uniform segments over the clip
