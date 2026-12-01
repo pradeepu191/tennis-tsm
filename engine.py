@@ -37,7 +37,10 @@ def git_commit():
     return commit
 
 
-def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None, onsets=None):
+def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None, onsets=None, persistent=True):
+    """persistent=False for loaders iterated once: their workers then shut down when the pass ends,
+    instead of in a garbage-collection finalizer, which can deadlock on macOS when one script
+    creates many loaders in a row (eval/prefix.py)."""
     dataset = StrokeClips(cfg, split, train=train, prefix_fraction=prefix_fraction, onsets=onsets)
     if workers is None:
         workers = cfg["train"]["num_workers"]
@@ -47,7 +50,7 @@ def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None, onse
         shuffle=train,
         drop_last=train,
         num_workers=workers,
-        persistent_workers=workers > 0,
+        persistent_workers=persistent and workers > 0,
     )
 
 

@@ -90,7 +90,7 @@ def main():
     rows = []
 
     # stream mode: one forward pass, truncate the running average
-    loader = make_loader(cfg, args.split)
+    loader = make_loader(cfg, args.split, persistent=False)
     num_classes = len(loader.dataset.classes)
     frame_logits, labels = predict(model, loader, device)
     for fraction in fractions:
@@ -118,7 +118,7 @@ def main():
     modes = [("resample", None)] + ([("resample_onset", onsets)] if onsets is not None else [])
     for mode, align in modes:
         for fraction in fractions:
-            loader = make_loader(cfg, args.split, prefix_fraction=fraction, onsets=align)
+            loader = make_loader(cfg, args.split, prefix_fraction=fraction, onsets=align, persistent=False)
             frame_logits, labels = predict(model, loader, device)
             preds = frame_logits.mean(dim=1).argmax(dim=1)
             result = metrics(labels.numpy(), preds.numpy(), num_classes)
