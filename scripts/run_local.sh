@@ -3,6 +3,9 @@
 #
 #   bash scripts/run_local.sh                # whole queue, about 4-5 h on an M4 Pro
 #   SEEDS="0" bash scripts/run_local.sh      # just the seed-0 pass (includes the MobileNetV2 redo)
+#   CONFIGS="mbv3s_tsm_hflip mbv3s_noshift_hflip" FOLDS="0 1 2 3 4" SEEDS=0 BENCH=0 \
+#       bash scripts/run_local.sh            # 5-fold cross-validation (data/splits/cv5.json)
+#   then: python scripts/summarize.py mbv3s_tsm_hflip mbv3s_noshift_hflip
 #
 # Order puts the MobileNetV2 redo of the partner's SuperCloud run first (seed 0 = same config),
 # then MobileNetV3-Small, then the per-frame-loss variants, each over SEEDS. A run whose
@@ -14,6 +17,8 @@ cd "$(dirname "$0")/.."
 
 FRAMES=${FRAMES:-$HOME/data/thetis_frames}
 SEEDS=${SEEDS:-"0 1 2"}
+FOLDS=${FOLDS:--}       # "-" = the fixed train/val split; "0 1 2 3 4" = cross-validation folds
+BENCH=${BENCH:-1}
 TAG=${TAG:-mps}
 WORKERS=${WORKERS:-8}
 CONFIGS=${CONFIGS:-"mbv2_tsm mbv2_noshift mbv3s_tsm mbv3s_noshift mbv2_tsm_pf mbv3s_tsm_pf"}
@@ -24,19 +29,22 @@ mkdir -p logs
 [ -f "$FRAMES/onsets.csv" ] || $PY data/onset.py --frames-root "$FRAMES"
 
 for seed in $SEEDS; do
+ for fold in $FOLDS; do
   for config in $CONFIGS; do
-    name="${config}_s${seed}_${TAG}"
+    if [ "$fold" = "-" ]; then name="${config}_s${seed}_${TAG}"; foldarg=(); else name="${config}_f${fold}_s${seed}_${TAG}"; foldarg=(--fold "$fold"); fi
     ckpt="checkpoints/$name/best.pt"
     if [ -f "$ckpt" ]; then echo "skip $name (checkpoint exists)"; continue; fi
     echo "=== $name  $(date '+%H:%M:%S')"
     $PY train.py --config "configs/$config.yaml" --frames-root "$FRAMES" --seed "$seed" --tag "$TAG" \
-        --workers "$WORKERS" 2>&1 | grep --line-buffered -v Warning | tee "logs/$name.log"
+        "${foldarg[@]}" --workers "$WORKERS" 2>&1 | grep --line-buffered -v Warning | tee "logs/$name.log"
     $PY eval/classify.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --notes "$TAG" 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
     $PY eval/prefix.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --align onset 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
     $PY eval/errors.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" 2>&1 | grep --line-buffered -v Warning >> "logs/$name.log"
   done
+ done
 done
 
+[ "$BENCH" = "1" ] || exit 0
 # streaming latency on CPU, 1 and 4 threads (weights do not affect timing)
 for config in mbv2_noshift mbv2_tsm mbv3s_noshift mbv3s_tsm; do
   for threads in 1 4; do
