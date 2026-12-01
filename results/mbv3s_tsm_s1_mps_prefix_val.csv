@@ -1,0 +1,17 @@
+config,mode,fraction,frames_used,accuracy,macro_f1
+mbv3s_tsm_s1_mps,stream,0.25,2,0.5278,0.3959
+mbv3s_tsm_s1_mps,stream,0.5,4,0.6354,0.5795
+mbv3s_tsm_s1_mps,stream,0.75,6,0.6285,0.5868
+mbv3s_tsm_s1_mps,stream,1.0,8,0.6701,0.6307
+mbv3s_tsm_s1_mps,stream_onset,0.25,4.767361111111111,0.6493,0.6055
+mbv3s_tsm_s1_mps,stream_onset,0.5,5.819444444444445,0.6528,0.6125
+mbv3s_tsm_s1_mps,stream_onset,0.75,6.934027777777778,0.6562,0.6176
+mbv3s_tsm_s1_mps,stream_onset,1.0,8.0,0.6701,0.6307
+mbv3s_tsm_s1_mps,resample,0.25,8,0.5174,0.4135
+mbv3s_tsm_s1_mps,resample,0.5,8,0.6424,0.5927
+mbv3s_tsm_s1_mps,resample,0.75,8,0.6424,0.6016
+mbv3s_tsm_s1_mps,resample,1.0,8,0.6701,0.6307
+mbv3s_tsm_s1_mps,resample_onset,0.25,8,0.6493,0.6094
+mbv3s_tsm_s1_mps,resample_onset,0.5,8,0.6771,0.6364
+mbv3s_tsm_s1_mps,resample_onset,0.75,8,0.6875,0.6443
+mbv3s_tsm_s1_mps,resample_onset,1.0,8,0.6701,0.6307

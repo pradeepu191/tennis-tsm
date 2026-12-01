@@ -1,3 +1,29 @@
 date,config,git_commit,split,num_frames,shift,shift_div,accuracy,macro_f1,median_latency_ms,fps,peak_mem_mb,params_m,macs_g,notes
 2026-11-30,mbv2_tsm,e93f137,val,8,causal,8,0.7083,0.6766,,,,,,
 2026-11-30,mbv2_noshift,e93f137-dirty,val,8,none,8,0.7049,0.6886,,,,,,"stopped early, not a matched run"
+2026-12-01,mbv2_tsm_s0_mps,9065e68,val,8,causal,8,0.7396,0.7157,,,,,,mps
+2026-12-01,mbv2_noshift_s0_mps,9065e68,val,8,none,8,0.7465,0.7241,,,,,,mps
+2026-12-01,mbv3s_tsm_s0_mps,9065e68,val,8,causal,8,0.7083,0.6591,,,,,,mps
+2026-12-01,mbv3s_noshift_s0_mps,9065e68,val,8,none,8,0.7292,0.6834,,,,,,mps
+2026-12-01,mbv2_tsm_pf_s0_mps,9065e68,val,8,causal,8,0.6701,0.6102,,,,,,mps
+2026-12-01,mbv3s_tsm_pf_s0_mps,9065e68,val,8,causal,8,0.6389,0.5888,,,,,,mps
+2026-12-01,mbv2_tsm_s1_mps,9065e68,val,8,causal,8,0.7500,0.7164,,,,,,mps
+2026-12-01,mbv2_noshift_s1_mps,9065e68,val,8,none,8,0.7292,0.7053,,,,,,mps
+2026-12-01,mbv3s_tsm_s1_mps,9065e68,val,8,causal,8,0.6701,0.6307,,,,,,mps
+2026-12-01,mbv3s_noshift_s1_mps,9065e68,val,8,none,8,0.6944,0.6566,,,,,,mps
+2026-12-01,mbv2_tsm_pf_s1_mps,9065e68,val,8,causal,8,0.6632,0.6281,,,,,,mps
+2026-12-01,mbv3s_tsm_pf_s1_mps,9065e68,val,8,causal,8,0.6632,0.6222,,,,,,mps
+2026-12-01,mbv2_tsm_s2_mps,9065e68,val,8,causal,8,0.7118,0.6849,,,,,,mps
+2026-12-01,mbv2_noshift_s2_mps,9065e68,val,8,none,8,0.7014,0.6638,,,,,,mps
+2026-12-01,mbv3s_tsm_s2_mps,9065e68,val,8,causal,8,0.7188,0.6733,,,,,,mps
+2026-12-01,mbv3s_noshift_s2_mps,9065e68,val,8,none,8,0.7257,0.6835,,,,,,mps
+2026-12-01,mbv2_tsm_pf_s2_mps,9065e68,val,8,causal,8,0.6285,0.5792,,,,,,mps
+2026-12-01,mbv3s_tsm_pf_s2_mps,9065e68,val,8,causal,8,0.6493,0.5995,,,,,,mps
+2026-12-01,mbv2_noshift,9065e68,bench,8,none,8,,,10.865,92.0,474,2.230,0.3262,"cpu x1thr, preproc=True, p95=11.06ms, preproc_only=1.29ms; mps"
+2026-12-01,mbv2_noshift,9065e68,bench,8,none,8,,,18.066,55.4,485,2.230,0.3262,"cpu x4thr, preproc=True, p95=18.42ms, preproc_only=0.87ms; mps"
+2026-12-01,mbv2_tsm,9065e68,bench,8,causal,8,,,10.844,92.2,474,2.230,0.3262,"cpu x1thr, preproc=True, p95=11.10ms, preproc_only=1.29ms; mps"
+2026-12-01,mbv2_tsm,9065e68,bench,8,causal,8,,,18.152,55.1,482,2.230,0.3262,"cpu x4thr, preproc=True, p95=18.44ms, preproc_only=0.88ms; mps"
+2026-12-01,mbv3s_noshift,9065e68,bench,8,none,8,,,10.057,99.4,452,1.523,0.0615,"cpu x1thr, preproc=True, p95=10.15ms, preproc_only=1.30ms; mps"
+2026-12-01,mbv3s_noshift,9065e68,bench,8,none,8,,,31.476,31.8,461,1.523,0.0615,"cpu x4thr, preproc=True, p95=31.97ms, preproc_only=0.89ms; mps"
+2026-12-01,mbv3s_tsm,9065e68,bench,8,causal,8,,,10.103,99.0,454,1.523,0.0615,"cpu x1thr, preproc=True, p95=10.37ms, preproc_only=1.32ms; mps"
+2026-12-01,mbv3s_tsm,9065e68,bench,8,causal,8,,,31.540,31.7,459,1.523,0.0615,"cpu x4thr, preproc=True, p95=31.83ms, preproc_only=0.88ms; mps"
