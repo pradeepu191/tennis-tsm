@@ -26,7 +26,6 @@ PY=${PY:-.venv/bin/python}
 mkdir -p logs
 
 [ -f "$FRAMES/index.csv" ] || { echo "no $FRAMES/index.csv: run data/download_thetis.py and data/extract_frames.py"; exit 1; }
-[ -f "$FRAMES/onsets.csv" ] || $PY data/onset.py --frames-root "$FRAMES"
 
 for seed in $SEEDS; do
  for fold in $FOLDS; do
@@ -38,7 +37,7 @@ for seed in $SEEDS; do
     $PY train.py --config "configs/$config.yaml" --frames-root "$FRAMES" --seed "$seed" --tag "$TAG" \
         "${foldarg[@]}" --workers "$WORKERS" 2>&1 | grep --line-buffered -v Warning | tee "logs/$name.log"
     $PY eval/classify.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --notes "$TAG" 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
-    $PY eval/prefix.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" --align onset 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
+    $PY eval/prefix.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" 2>&1 | grep --line-buffered -v Warning | tee -a "logs/$name.log"
     $PY eval/errors.py --ckpt "$ckpt" --split val --frames-root "$FRAMES" 2>&1 | grep --line-buffered -v Warning >> "logs/$name.log"
   done
  done

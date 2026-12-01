@@ -4,8 +4,7 @@ Usage: python scripts/plots.py                                  # fixed split, s
        python scripts/plots.py --suffix hflip --folds           # e.g. *_hflip_f<k>_s0_mps runs
 
 Writes to results/figures/:
-  early_recognition.png  accuracy vs fraction observed, stream mode, measured from the clip start
-                         (left) and from the estimated swing onset (right); mean +/- std over runs
+  early_recognition.png  accuracy vs fraction of the clip observed, stream mode; mean +/- std over runs
   accuracy_latency.png   mean accuracy (+/- std) vs 1-thread CPU per-frame latency (bench rows)
   *.csv                  the exact numbers behind each figure (table view)
 Runs are found as results/<config>[_f<k>]_s<seed>_<tag>_{val,earliness_val}.json.
@@ -58,35 +57,31 @@ def style(ax, title, xlabel, ylabel):
 
 
 def early_recognition(suffix, tag, folds, out_dir):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    fig, ax = plt.subplots(figsize=(6, 4))
     rows = []
-    for ax, align, title in [(axes[0], "clip", "Measured from clip start"),
-                             (axes[1], "onset", "Measured from swing onset")]:
-        for config, label, color, dash in SERIES:
-            paths = find_runs(config + suffix, "earliness_val", tag, folds)
-            runs = [json.load(open(p)) for p in paths]
-            runs = [r for r in runs if align in r]
-            if not runs:
-                continue
-            grid = np.array(runs[0]["grid"])
-            acc = np.array([r[align]["accuracy"] for r in runs])
-            mean, std = acc.mean(axis=0), acc.std(axis=0, ddof=1) if len(acc) > 1 else np.zeros(len(grid))
-            ax.fill_between(grid, mean - std, mean + std, color=color, alpha=0.12, linewidth=0)
-            ax.plot(grid, mean, color=color, linestyle=dash, linewidth=2, label=label)
-            for g, m, s in zip(grid, mean, std):
-                rows.append([align, config + suffix, len(runs), g, round(m, 4), round(s, 4)])
-        style(ax, title, "fraction observed", "accuracy (val)" if align == "clip" else "")
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0.2, 0.85)
-    handles, labels = axes[0].get_legend_handles_labels()
+    for config, label, color, dash in SERIES:
+        runs = [json.load(open(p)) for p in find_runs(config + suffix, "earliness_val", tag, folds)]
+        if not runs:
+            continue
+        grid = np.array(runs[0]["grid"])
+        acc = np.array([r["clip"]["accuracy"] for r in runs])
+        mean, std = acc.mean(axis=0), acc.std(axis=0, ddof=1) if len(acc) > 1 else np.zeros(len(grid))
+        ax.fill_between(grid, mean - std, mean + std, color=color, alpha=0.12, linewidth=0)
+        ax.plot(grid, mean, color=color, linestyle=dash, linewidth=2, label=label)
+        for g, m, s in zip(grid, mean, std):
+            rows.append([config + suffix, len(runs), g, round(m, 4), round(s, 4)])
+    style(ax, "", "fraction of clip observed", "accuracy (val)")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0.2, 0.85)
+    handles, labels = ax.get_legend_handles_labels()
     if handles:
-        fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, fontsize=8, labelcolor=INK)
+        fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8, labelcolor=INK)
     fig.suptitle(f"Early recognition, stream mode (mean ± std over runs{', ' + suffix.strip('_') if suffix else ''})",
                  x=0.01, ha="left", fontsize=12, color=INK)
-    fig.tight_layout(rect=(0, 0.08, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.12, 1, 0.95))
     fig.savefig(os.path.join(out_dir, f"early_recognition{suffix}.png"), dpi=160, facecolor="#fcfcfb")
     with open(os.path.join(out_dir, f"early_recognition{suffix}.csv"), "w", newline="") as f:
-        csv.writer(f).writerows([["align", "config", "runs", "fraction", "accuracy_mean", "accuracy_std"]] + rows)
+        csv.writer(f).writerows([["config", "runs", "fraction", "accuracy_mean", "accuracy_std"]] + rows)
     return len(rows)
 
 

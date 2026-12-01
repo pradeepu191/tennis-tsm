@@ -15,24 +15,19 @@ MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
 
-def prefix_cutoff(num_available, prefix_fraction=1.0, onset=0):
-    """Number of leading frames observed at `prefix_fraction`.
-
-    With onset=0 this is `prefix_fraction` of the whole clip. With a swing onset (data/onset.py)
-    the fraction is measured over [onset, end), so 25% means a quarter of the stroke, not a
-    quarter of the clip including the setup before it. The setup frames stay visible.
-    """
-    return max(1, onset + int((num_available - onset) * prefix_fraction))
+def prefix_cutoff(num_available, prefix_fraction=1.0):
+    """Number of leading frames observed at `prefix_fraction` of the clip."""
+    return max(1, int(num_available * prefix_fraction))
 
 
-def sample_indices(num_available, num_frames, prefix_fraction=1.0, onset=0):
+def sample_indices(num_available, num_frames, prefix_fraction=1.0):
     """Uniformly sample `num_frames` indices from the first `prefix_fraction` of a clip.
 
     Frame i is the center of the i-th of `num_frames` equal segments, so the result is
     deterministic. prefix_fraction < 1 is the "resample" early-recognition setting: frames
     past the cutoff are never seen. Indices are 0-based and in temporal order.
     """
-    usable = prefix_cutoff(num_available, prefix_fraction, onset)
+    usable = prefix_cutoff(num_available, prefix_fraction)
     indices = []
     for i in range(num_frames):
         indices.append(min(usable - 1, int((i + 0.5) * usable / num_frames)))
@@ -69,7 +64,7 @@ def preprocess_frame(raw_bgr, resolution):
 
 
 class StrokeClips(Dataset):
-    def __init__(self, cfg, split, train=False, prefix_fraction=1.0, onsets=None):
+    def __init__(self, cfg, split, train=False, prefix_fraction=1.0):
         data_cfg = cfg["data"]
         self.root = os.path.expanduser(data_cfg["frames_root"])
         self.num_frames = data_cfg["num_frames"]
@@ -77,7 +72,6 @@ class StrokeClips(Dataset):
         self.train = train
         self.hflip = cfg["train"].get("hflip", False)
         self.prefix_fraction = prefix_fraction
-        self.onsets = onsets or {}  # clip_id -> swing onset frame (0-based); missing means 0
 
         fold = data_cfg.get("fold")
         if fold is not None and split in ("train", "val"):
@@ -130,7 +124,7 @@ class StrokeClips(Dataset):
     def __getitem__(self, i):
         clip_id, label, available = self.clips[i]
         frames = []
-        for idx in sample_indices(available, self.num_frames, self.prefix_fraction, self.onsets.get(clip_id, 0)):
+        for idx in sample_indices(available, self.num_frames, self.prefix_fraction):
             image = Image.open(os.path.join(self.root, clip_id, f"{idx + 1:06d}.jpg")).convert("RGB")
             frames.append(torch.from_numpy(np.asarray(image).copy()))
         clip = torch.stack(frames).permute(0, 3, 1, 2).float() / 255.0  # (T, 3, H, W)
