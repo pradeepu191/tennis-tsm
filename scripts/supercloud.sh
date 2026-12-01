@@ -1,0 +1,32 @@
+#!/bin/bash
+# Train and evaluate one config on MIT SuperCloud.
+#
+# Submit from the repo root on a login node:
+#   mkdir -p logs
+#   sbatch scripts/supercloud.sh mbv2_tsm
+#
+# The THETIS videos live in ~/data/thetis (1,980 files of about 2 MB, fine for the shared
+# filesystem). Frames are 170k small JPEGs, which the shared filesystem handles badly, so each
+# job decodes them onto the node's local disk ($TMPDIR, deleted when the job ends).
+#
+#SBATCH --job-name=tsm
+#SBATCH --gres=gpu:volta:1
+#SBATCH -c 20
+#SBATCH -o logs/%x-%j.out
+
+set -euo pipefail
+CONFIG=${1:?usage: sbatch scripts/supercloud.sh <config name, e.g. mbv2_tsm>}
+VIDEOS=${THETIS_VIDEOS:-$HOME/data/thetis}
+FRAMES=$TMPDIR/thetis_frames
+
+source /etc/profile
+module load ${ANACONDA_MODULE:-anaconda/2023a}
+
+python -c "import torch; print('torch', torch.__version__, '| cuda', torch.cuda.is_available())"
+
+python data/extract_frames.py --src "$VIDEOS" --out "$FRAMES" --workers 20
+python train.py --config "configs/$CONFIG.yaml" --frames-root "$FRAMES" --workers 16
+
+for script in classify prefix errors; do
+    python "eval/$script.py" --ckpt "checkpoints/$CONFIG/best.pt" --split val --frames-root "$FRAMES"
+done
