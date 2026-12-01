@@ -1,7 +1,0 @@
-base: base.yaml
-name: mbv2_noshift_canon
-data:
-  canonicalize_handedness: true
-model:
-  backbone: mobilenet_v2
-  shift: none
