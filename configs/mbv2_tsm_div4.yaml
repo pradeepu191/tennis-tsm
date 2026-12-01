@@ -1,0 +1,7 @@
+# Shift-fraction ablation: 1/4 of channels shifted (main config uses 1/8). Compare with mbv2_tsm_hflip.
+base: base.yaml
+name: mbv2_tsm_div4
+model:
+  backbone: mobilenet_v2
+  shift: causal
+  shift_div: 4

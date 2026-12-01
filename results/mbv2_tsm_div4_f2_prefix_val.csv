@@ -1,0 +1,9 @@
+config,mode,fraction,frames_used,accuracy,macro_f1
+mbv2_tsm_div4_f2,stream,0.25,2,0.4568,0.4138
+mbv2_tsm_div4_f2,stream,0.5,4,0.6389,0.5963
+mbv2_tsm_div4_f2,stream,0.75,6,0.7191,0.6871
+mbv2_tsm_div4_f2,stream,1.0,8,0.7284,0.6931
+mbv2_tsm_div4_f2,resample,0.25,8,0.4383,0.3945
+mbv2_tsm_div4_f2,resample,0.5,8,0.6914,0.6505
+mbv2_tsm_div4_f2,resample,0.75,8,0.7130,0.6790
+mbv2_tsm_div4_f2,resample,1.0,8,0.7284,0.6931
