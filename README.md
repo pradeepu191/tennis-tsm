@@ -44,7 +44,7 @@ python bench/latency.py --config configs/mbv2_tsm.yaml
 
 Seeds and local runs: `train.py --seed N --tag mps` names the run `<config>_s<N>_mps` so it never
 overwrites another run's results. `bash scripts/run_local.sh` trains and evaluates the whole queue
-(resumable), then benchmarks. Demo on a recorded video:
+(resumable). Demo on a recorded video:
 `python demo/run_video.py --ckpt path/to/best.pt --video clip.mp4`.
 
 ## Rules that keep comparisons valid

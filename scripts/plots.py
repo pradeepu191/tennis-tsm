@@ -1,13 +1,12 @@
-"""Report figures from results/: early recognition curves and accuracy vs latency.
+"""Report figure from results/: early recognition curves.
 
 Usage: python scripts/plots.py                                  # fixed split, seeds 0-2, tag mps
        python scripts/plots.py --suffix hflip --folds           # e.g. *_hflip_f<k>_s0_mps runs
 
 Writes to results/figures/:
   early_recognition.png  accuracy vs fraction of the clip observed, stream mode; mean +/- std over runs
-  accuracy_latency.png   mean accuracy (+/- std) vs 1-thread CPU per-frame latency (bench rows)
   *.csv                  the exact numbers behind each figure (table view)
-Runs are found as results/<config>[_f<k>]_s<seed>_<tag>_{val,earliness_val}.json.
+Runs are found as results/<config>[_f<k>]_s<seed>_<tag>_earliness_val.json.
 """
 import argparse
 import csv
@@ -85,41 +84,6 @@ def early_recognition(suffix, tag, folds, out_dir):
     return len(rows)
 
 
-def accuracy_latency(suffix, tag, folds, out_dir):
-    with open(os.path.join(RESULTS, "runs.csv")) as f:
-        bench = [r for r in csv.DictReader(f) if r["split"] == "bench" and "x1thr" in r["notes"]]
-    latency = {}
-    for r in bench:  # last 1-thread row per config wins
-        latency[r["config"]] = (float(r["median_latency_ms"]), float(r["macs_g"]))
-    fig, ax = plt.subplots(figsize=(6, 4))
-    rows = []
-    for config, label, color, _ in SERIES:
-        accs = [json.load(open(p))["accuracy"] for p in find_runs(config + suffix, "val", tag, folds)]
-        if not accs or config not in latency:
-            continue
-        ms, macs = latency[config]
-        mean, std = np.mean(accs), (np.std(accs, ddof=1) if len(accs) > 1 else 0.0)
-        marker = "o" if "tsm" in config else "s"
-        ax.errorbar(ms, mean, yerr=std, fmt=marker, color=color, markersize=9, capsize=4, linewidth=2,
-                    markeredgecolor="#fcfcfb", markeredgewidth=2)
-        # backbones sit at different latencies: MobileNetV3-S labels go left, MobileNetV2 labels right,
-        # so no label crosses the other backbone's error bars
-        left = config.startswith("mbv3s")
-        ax.annotate(f"{label}\n{macs:.2f} GMACs/frame", (ms, mean), xytext=(-12 if left else 12, 0),
-                    textcoords="offset points", ha="right" if left else "left", va="center", fontsize=8, color=INK)
-        rows.append([config + suffix, len(accs), round(mean, 4), round(std, 4), ms, macs])
-    style(ax, f"Accuracy vs CPU latency (1 thread, incl. preprocessing){' - ' + suffix.strip('_') if suffix else ''}",
-          "median per-frame latency (ms)", "accuracy (val, mean ± std)")
-    if rows:
-        xs = [r[4] for r in rows]
-        ax.set_xlim(min(xs) - 1.6, max(xs) + 1.6)
-    fig.tight_layout()
-    fig.savefig(os.path.join(out_dir, f"accuracy_latency{suffix}.png"), dpi=160, facecolor="#fcfcfb")
-    with open(os.path.join(out_dir, f"accuracy_latency{suffix}.csv"), "w", newline="") as f:
-        csv.writer(f).writerows([["config", "runs", "accuracy_mean", "accuracy_std", "latency_ms", "gmacs"]] + rows)
-    return len(rows)
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--suffix", default="", help="config suffix, e.g. hflip -> mbv2_tsm_hflip")
@@ -130,8 +94,7 @@ def main():
     out_dir = os.path.join(RESULTS, "figures")
     os.makedirs(out_dir, exist_ok=True)
     n1 = early_recognition(suffix, args.tag, args.folds, out_dir)
-    n2 = accuracy_latency(suffix, args.tag, args.folds, out_dir)
-    print(f"wrote {out_dir}: early_recognition{suffix} ({n1} points), accuracy_latency{suffix} ({n2} configs)")
+    print(f"wrote {out_dir}: early_recognition{suffix} ({n1} points)")
 
 
 if __name__ == "__main__":

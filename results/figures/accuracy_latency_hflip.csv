@@ -1,3 +1,0 @@
-config,runs,accuracy_mean,accuracy_std,latency_ms,gmacs
-mbv3s_noshift_hflip,5,0.6709,0.0483,10.057,0.0615
-mbv3s_tsm_hflip,5,0.6493,0.0592,10.103,0.0615
