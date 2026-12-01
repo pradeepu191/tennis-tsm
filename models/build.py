@@ -36,9 +36,10 @@ def load_tsm_kinetics(net, path):
     TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth) into torchvision's
     mobilenet_v2. Same layers in the same order; only names differ (TSM: features.N.conv.K[.net],
     torchvision: nested ConvBNReLU). So tensors are matched in order and every shape is checked.
-    The 400-class head (new_fc) is dropped, as the repo's --tune_from does for a new dataset."""
+    The 400-class head is dropped, as the repo's --tune_from does for a new dataset; the released file
+    stores it as base_model.classifier (test_models.py maps that name to new_fc), keys without "module."."""
     state = torch.load(path, map_location="cpu")
-    theirs = [(k, v) for k, v in state.get("state_dict", state).items() if "fc" not in k]
+    theirs = [(k, v) for k, v in state.get("state_dict", state).items() if "fc" not in k and "classifier" not in k]
     ours = [k for k in net.state_dict() if not k.startswith("classifier")]
     if len(theirs) != len(ours):
         raise ValueError(f"{path}: {len(theirs)} backbone tensors, torchvision mobilenet_v2 has {len(ours)}")

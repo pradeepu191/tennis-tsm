@@ -27,7 +27,7 @@ folds. Facts below are from orcd-docs.mit.edu (checked 2026-12-01); `<kerb>` is 
    pip install -r ~/tennis-tsm/requirements.txt
    ```
 
-5. **Kinetics checkpoint** (official TSM MobileNetV2, 69.5% on Kinetics-400), on the login node:
+5. **Kinetics checkpoint** (official TSM MobileNetV2, 69.5% on Kinetics-400; 11 MB), on the login node:
    ```
    mkdir -p ~/data/pretrained && cd ~/data/pretrained
    wget https://hanlab18.mit.edu/projects/tsm/models/TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth

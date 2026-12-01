@@ -25,16 +25,16 @@ def tsm_name(tv_name):
         index = flat[inner]
         net = ".net" if block in SHIFTED and index == "0" else ""
         parts = parts[:3] + [index + net, parts[-1]]
-    return "module.base_model." + ".".join(parts)
+    return "base_model." + ".".join(parts)  # the released file has no "module." prefix
 
 
 def test_official_layout_loads_into_the_right_layers(tmp_path):
     source = torchvision.models.mobilenet_v2()
     state = {tsm_name(k): v.clone() for k, v in source.state_dict().items() if not k.startswith("classifier")}
-    assert "module.base_model.features.3.conv.0.net.weight" in state  # shifted block, as in the checkpoint
-    state["module.new_fc.weight"], state["module.new_fc.bias"] = torch.zeros(400, 1280), torch.zeros(400)
+    assert "base_model.features.3.conv.0.net.weight" in state  # shifted block, as in the checkpoint
+    state["base_model.classifier.weight"], state["base_model.classifier.bias"] = torch.zeros(400, 1280), torch.zeros(400)
     path = tmp_path / "tsm.pth"
-    torch.save({"epoch": 100, "arch": "mobilenetv2", "state_dict": state}, path)
+    torch.save({"state_dict": state}, path)  # the released file holds only state_dict
 
     target = torchvision.models.mobilenet_v2(num_classes=5)
     load_tsm_kinetics(target, str(path))
