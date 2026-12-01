@@ -8,6 +8,8 @@ data:
   num_frames: 8                        # ablation: 8 vs 16
   resolution: 224
   sampling: uniform                    # uniform segments over the clip
+  handedness: data/handedness.csv      # subject -> L or R, made with scripts/handedness_sheet.py
+  canonicalize_handedness: false       # true: mirror left-handed subjects in train and eval
 
 model:
   backbone: mobilenet_v2               # mobilenet_v2 | mobilenet_v3_small | resnet18

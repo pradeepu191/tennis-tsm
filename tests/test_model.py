@@ -69,3 +69,49 @@ def test_sample_indices():
     assert full == sorted(full) and len(full) == 8 and full[0] >= 0 and full[-1] < 80
     half = sample_indices(80, 8, prefix_fraction=0.5)
     assert max(half) < 40
+
+
+def test_handedness_canonicalization(tmp_path):
+    """Left-handed subjects come out mirrored, right-handed ones unchanged, unlabeled ones raise."""
+    import csv
+    import json
+
+    import numpy as np
+    from PIL import Image
+
+    from data.dataset import StrokeClips
+
+    frames = tmp_path / "frames"
+    rows = []
+    for subject in [1, 2]:
+        clip_id = f"p{subject}_foreflat_s1"
+        (frames / clip_id).mkdir(parents=True)
+        for k in range(1, 9):
+            image = np.zeros((64, 96, 3), dtype=np.uint8)
+            image[:, :20] = 255  # bright stripe on the left edge
+            Image.fromarray(image).save(frames / clip_id / f"{k:06d}.jpg")
+        rows.append([clip_id, subject, "beginner", "forehand_flat", "forehand", 1, 8])
+    with open(frames / "index.csv", "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["clip_id", "subject", "skill", "fine_label", "label", "repeat", "num_frames"])
+        writer.writerows(rows)
+    (tmp_path / "splits.json").write_text(json.dumps({"val": [1, 2]}))
+    (tmp_path / "labels.yaml").write_text("classes: [forehand, backhand, serve, volley, smash]\n")
+    (tmp_path / "hands.csv").write_text("subject,hand,note\n1,R,\n2,L,\n")
+
+    cfg = {
+        "data": {"frames_root": str(frames), "num_frames": 8, "resolution": 64, "splits": str(tmp_path / "splits.json"),
+                 "label_map": str(tmp_path / "labels.yaml"), "handedness": str(tmp_path / "hands.csv"),
+                 "canonicalize_handedness": True},
+        "train": {"hflip": False},
+    }
+    dataset = StrokeClips(cfg, "val")
+    right, _ = dataset[0]
+    left, _ = dataset[1]
+    assert right[0, 0, 32, 2] > right[0, 0, 32, -3]  # stripe still on the left
+    assert left[0, 0, 32, 2] < left[0, 0, 32, -3]    # stripe moved to the right
+    assert torch.allclose(left, right.flip(-1), atol=1e-5)
+
+    (tmp_path / "hands.csv").write_text("subject,hand,note\n1,R,\n2,?,\n")
+    with pytest.raises(ValueError):
+        StrokeClips(cfg, "val")
