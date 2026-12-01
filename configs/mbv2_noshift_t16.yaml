@@ -1,0 +1,8 @@
+# Frame-count ablation: 16 frames per clip (main configs use 8). Compare with the matching _hflip config.
+base: base.yaml
+name: mbv2_noshift_t16
+data:
+  num_frames: 16
+model:
+  backbone: mobilenet_v2
+  shift: none

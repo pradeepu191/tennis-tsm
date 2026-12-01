@@ -1,5 +1,9 @@
+# No-flip variant, kept as the 'before' row of the handedness ablation. The main MobileNetV2
+# configs are mbv2_noshift_hflip.
 base: base.yaml
 name: mbv2_noshift
 model:
   backbone: mobilenet_v2
   shift: none
+train:
+  hflip: false

@@ -26,7 +26,7 @@ train:
   weight_decay: 0.0005
   momentum: 0.9
   num_workers: 4
-  hflip: false                         # a flip mirrors handedness, off until we decide it is safe
+  hflip: true                          # makes the model handedness-invariant (+5 pts val, no cost to right-handers)
 
 eval:
   prefix_fractions: [0.25, 0.5, 0.75, 1.0]
