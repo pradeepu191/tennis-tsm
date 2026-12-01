@@ -123,3 +123,7 @@ date,config,git_commit,split,num_frames,shift,shift_div,accuracy,macro_f1,median
 2026-12-01,mbv3s_noshift_hflip_f3_s0_mps,1ad844b,val,8,none,8,0.7130,0.6348,,,,,,mps
 2026-12-01,mbv3s_tsm_hflip_f4_s0_mps,1ad844b,val,8,causal,8,0.5494,0.5150,,,,,,mps
 2026-12-01,mbv3s_noshift_hflip_f4_s0_mps,1ad844b,val,8,none,8,0.5957,0.5701,,,,,,mps
+2026-12-01,mbv2_tsm_hflip,3a14e38,bench,8,causal,8,,,11.163,89.6,488,2.230,0.3262,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=10.04ms, mean=11.17ms, p95=11.45ms, preproc=1.31ms, b16_clips_per_s=3.4, cache=0.103MB, peak_act=9.19MB; paper protocol"
+2026-12-01,mbv2_noshift_hflip,3a14e38,bench,8,none,8,,,10.694,93.5,482,2.230,0.3262,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=9.33ms, mean=10.74ms, p95=10.96ms, preproc=1.31ms, b16_clips_per_s=3.4, cache=0.000MB, peak_act=9.19MB; paper protocol"
+2026-12-01,mbv3s_tsm,3a14e38,bench,8,causal,8,,,10.009,99.9,456,1.523,0.0615,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=8.65ms, mean=10.02ms, p95=10.13ms, preproc=1.31ms, b16_clips_per_s=11.6, cache=0.025MB, peak_act=1.72MB; paper protocol"
+2026-12-01,mbv3s_noshift,3a14e38,bench,8,none,8,,,9.928,100.7,457,1.523,0.0615,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=8.59ms, mean=9.95ms, p95=10.08ms, preproc=1.31ms, b16_clips_per_s=11.6, cache=0.000MB, peak_act=1.72MB; paper protocol"
