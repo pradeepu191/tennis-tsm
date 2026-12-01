@@ -4,13 +4,10 @@ THETIS clips include standing still before the stroke, so "the first 25% of the 
 setup. This finds the start of the main motion burst so eval/prefix.py --align onset can measure
 prefixes over the stroke itself.
 
-Method: mean absolute difference between consecutive downsampled grayscale frames, smoothed;
-the onset is where that signal last rises through baseline + `frac` * (peak - baseline) before
-its peak. A heuristic: spot-check it (--montage) before trusting it.
-
-Checked on 20 random clips (frac 0.3): groundstrokes and volleys land at the start of the
-backswing. For serves and smashes the slow ball toss carries little motion, so the onset marks
-the start of the racket swing, not the toss; report serve/smash earliness with that caveat.
+Method: share of changed pixels (noise-thresholded) between consecutive downsampled grayscale
+frames in the central half of the image, smoothed; the onset is where that signal last rises
+through baseline + `frac` * (peak - baseline) before its peak. A heuristic: spot-check it
+(--montage) before trusting it. About 2% of clips still get an onset of 0-2 frames.
 
 Usage: python data/onset.py --frames-root ~/data/thetis_frames            # writes onsets.csv
        python data/onset.py --frames-root ~/data/thetis_frames --montage out.jpg --clips 20
@@ -40,13 +37,20 @@ def onset_from_motion(motion, frac=0.3, smooth=5):
     return t
 
 
-def motion_energy(clip_dir):
+def motion_energy(clip_dir, pixel_threshold=15):
+    """Per frame: share of pixels in the central half of the frame that changed by more than
+    `pixel_threshold` gray levels since the previous frame.
+
+    The threshold rejects sensor/compression noise, which otherwise swamps the small player.
+    The central crop drops bystanders walking at the sides; THETIS players stand near the center.
+    """
     names = sorted(n for n in os.listdir(clip_dir) if n.endswith(".jpg"))
     prev, energy = None, []
     for name in names:
         gray = cv2.imread(os.path.join(clip_dir, name), cv2.IMREAD_GRAYSCALE)
-        gray = cv2.resize(gray, (64, 48), interpolation=cv2.INTER_AREA).astype(np.float32)
-        energy.append(0.0 if prev is None else float(np.abs(gray - prev).mean()))
+        gray = cv2.resize(gray, (96, 72), interpolation=cv2.INTER_AREA).astype(np.float32)
+        gray = gray[:, gray.shape[1] // 4 : 3 * gray.shape[1] // 4]
+        energy.append(0.0 if prev is None else float((np.abs(gray - prev) > pixel_threshold).mean()))
         prev = gray
     # Some THETIS clips start with one corrupted frame (e.g. a green frame from another scene),
     # so both differences that touch frame 0 are unreliable: copy the first clean value.
