@@ -42,6 +42,19 @@ python eval/prefix.py   --config configs/mbv2_tsm.yaml --ckpt path/to/best.pt
 python bench/latency.py --config configs/mbv2_tsm.yaml
 ```
 
+Early recognition from the swing onset instead of the clip start (heuristic, spot-check it):
+
+```
+python data/onset.py --frames-root /path/to/frames                          # writes onsets.csv
+python data/onset.py --frames-root /path/to/frames --montage onsets.jpg     # visual spot-check
+python eval/prefix.py --ckpt path/to/best.pt --align onset                  # + earliness json
+```
+
+Seeds and local runs: `train.py --seed N --tag mps` names the run `<config>_s<N>_mps` so it never
+overwrites another run's results. `bash scripts/run_local.sh` trains and evaluates the whole queue
+(resumable), then benchmarks. Demo on a recorded video:
+`python demo/run_video.py --ckpt path/to/best.pt --video clip.mp4`.
+
 ## Rules that keep comparisons valid
 
 1. Never edit `data/splits/subjects.json` or `data/label_map.yaml` without telling everyone. Every result depends on them.
@@ -57,6 +70,10 @@ python bench/latency.py --config configs/mbv2_tsm.yaml
 | mbv2_tsm | MobileNetV2 | causal, 1/8 |
 | mbv3s_noshift | MobileNetV3-Small | none |
 | mbv3s_tsm | MobileNetV3-Small | causal, 1/8 |
+
+`*_pf` configs are the same models trained with `train.loss: per_frame` (cross-entropy on the
+running causal prediction at every frame, for early recognition). Every new key defaults to the
+original behaviour, so the four configs above are unchanged.
 
 Ablations (frame count 8 vs 16, shift fraction) are overrides on `mbv2_tsm`.
 Stretch: ResNet-18 reference, INT8 quantization, continuous-stream detection.

@@ -1,0 +1,7 @@
+base: base.yaml
+name: mbv2_noshift_pf
+model:
+  backbone: mobilenet_v2
+  shift: none
+train:
+  loss: per_frame

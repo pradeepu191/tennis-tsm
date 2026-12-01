@@ -34,8 +34,8 @@ def git_commit():
     return commit
 
 
-def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None):
-    dataset = StrokeClips(cfg, split, train=train, prefix_fraction=prefix_fraction)
+def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None, onsets=None):
+    dataset = StrokeClips(cfg, split, train=train, prefix_fraction=prefix_fraction, onsets=onsets)
     if workers is None:
         workers = cfg["train"]["num_workers"]
     return DataLoader(

@@ -18,6 +18,14 @@ Two modes, both reported:
 Caveat: THETIS clips are about 5 s (82 frames at 17 fps in the one we inspected) and contain
 setup time before the swing, so "25% of the clip" is not "25% of the stroke". Inspect clips
 and state this when reporting.
+
+--align onset adds stream_onset / resample_onset rows where the fraction is measured from the
+estimated swing onset (data/onset.py, needs <frames_root>/onsets.csv) to the end of the clip.
+
+Earliness: the smallest observed fraction (grid of 5% steps, stream mode, counting the sampled
+frames whose source index falls before the cutoff in real clip time) at which accuracy
+reaches eval.earliness_ratio (default 0.9) of the model's own full-clip accuracy. Written to
+results/<name>_earliness_<split>.json.
 """
 import argparse
 import csv
@@ -26,7 +34,38 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import json  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from data.dataset import prefix_cutoff, sample_indices  # noqa: E402
+from data.onset import load_onsets  # noqa: E402
 from engine import load_checkpoint, make_loader, metrics, pick_device, predict  # noqa: E402
+
+GRID = [round(0.05 * i, 2) for i in range(1, 21)]
+
+
+def stream_frames_used(dataset, fraction, onsets):
+    """Per clip: how many of the T sampled frames lie inside the observed prefix (at least 1)."""
+    used = []
+    for clip_id, _, available in dataset.clips:
+        cutoff = prefix_cutoff(available, fraction, onsets.get(clip_id, 0) if onsets else 0)
+        indices = sample_indices(available, dataset.num_frames)
+        used.append(max(1, sum(i < cutoff for i in indices)))
+    return used
+
+
+def stream_predict(frame_logits, used):
+    """Running causal mean of the first used[i] frame logits for clip i."""
+    return np.array([frame_logits[i, :k].mean(dim=0).argmax().item() for i, k in enumerate(used)])
+
+
+def earliness(accuracies, full, ratio):
+    """First grid fraction whose accuracy reaches ratio * full, else None."""
+    for fraction, acc in zip(GRID, accuracies):
+        if acc >= ratio * full:
+            return fraction
+    return None
 
 
 def main():
@@ -35,6 +74,8 @@ def main():
     parser.add_argument("--split", default="test")
     parser.add_argument("--frames-root")
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--align", choices=["none", "onset"], default="none",
+                        help="also report prefixes measured from the swing onset")
     args = parser.parse_args()
 
     device = pick_device(args.device)
@@ -44,6 +85,8 @@ def main():
     fractions = cfg["eval"]["prefix_fractions"]
     num_frames = cfg["data"]["num_frames"]
 
+    onsets = load_onsets(cfg["data"]["frames_root"]) if args.align == "onset" else None
+    ratio = cfg["eval"].get("earliness_ratio", 0.9)
     rows = []
 
     # stream mode: one forward pass, truncate the running average
@@ -55,19 +98,40 @@ def main():
         preds = frame_logits[:, :k].mean(dim=1).argmax(dim=1)
         result = metrics(labels.numpy(), preds.numpy(), num_classes)
         rows.append(["stream", fraction, k, result["accuracy"], result["macro_f1"]])
+    if onsets is not None:
+        for fraction in fractions:
+            used = stream_frames_used(loader.dataset, fraction, onsets)
+            result = metrics(labels.numpy(), stream_predict(frame_logits, used), num_classes)
+            rows.append(["stream_onset", fraction, float(np.mean(used)), result["accuracy"], result["macro_f1"]])
+
+    # earliness on a fine grid, stream mode only (one pass, so the grid is free)
+    full_acc = metrics(labels.numpy(), frame_logits.mean(dim=1).argmax(dim=1).numpy(), num_classes)["accuracy"]
+    early = {"ratio": ratio, "full_accuracy": full_acc, "grid": GRID}
+    for name, align in [("clip", None), ("onset", onsets)]:
+        if name == "onset" and onsets is None:
+            continue
+        accs = [metrics(labels.numpy(), stream_predict(frame_logits, stream_frames_used(loader.dataset, f, align)),
+                        num_classes)["accuracy"] for f in GRID]
+        early[name] = {"accuracy": accs, "earliest_fraction": earliness(accs, full_acc, ratio)}
 
     # resample mode: a fresh loader per fraction
-    for fraction in fractions:
-        loader = make_loader(cfg, args.split, prefix_fraction=fraction)
-        frame_logits, labels = predict(model, loader, device)
-        preds = frame_logits.mean(dim=1).argmax(dim=1)
-        result = metrics(labels.numpy(), preds.numpy(), num_classes)
-        rows.append(["resample", fraction, num_frames, result["accuracy"], result["macro_f1"]])
+    modes = [("resample", None)] + ([("resample_onset", onsets)] if onsets is not None else [])
+    for mode, align in modes:
+        for fraction in fractions:
+            loader = make_loader(cfg, args.split, prefix_fraction=fraction, onsets=align)
+            frame_logits, labels = predict(model, loader, device)
+            preds = frame_logits.mean(dim=1).argmax(dim=1)
+            result = metrics(labels.numpy(), preds.numpy(), num_classes)
+            rows.append([mode, fraction, num_frames, result["accuracy"], result["macro_f1"]])
 
     print(f"{cfg['name']} | {args.split}")
-    print(f"{'mode':9s} {'fraction':>8s} {'frames':>6s} {'acc':>6s} {'mF1':>6s}")
+    print(f"{'mode':14s} {'fraction':>8s} {'frames':>6s} {'acc':>6s} {'mF1':>6s}")
     for mode, fraction, k, acc, f1 in rows:
-        print(f"{mode:9s} {fraction:8.2f} {k:6d} {acc:6.3f} {f1:6.3f}")
+        print(f"{mode:14s} {fraction:8.2f} {k:6.2f} {acc:6.3f} {f1:6.3f}")
+    for name in ["clip", "onset"]:
+        if name in early:
+            print(f"earliest {name}-aligned fraction reaching {ratio:.0%} of full accuracy "
+                  f"({full_acc:.3f}): {early[name]['earliest_fraction']}")
 
     out_path = os.path.join(ROOT, "results", f"{cfg['name']}_prefix_{args.split}.csv")
     with open(out_path, "w", newline="") as f:
@@ -75,7 +139,10 @@ def main():
         writer.writerow(["config", "mode", "fraction", "frames_used", "accuracy", "macro_f1"])
         for mode, fraction, k, acc, f1 in rows:
             writer.writerow([cfg["name"], mode, fraction, k, f"{acc:.4f}", f"{f1:.4f}"])
-    print("wrote", out_path)
+    early_path = os.path.join(ROOT, "results", f"{cfg['name']}_earliness_{args.split}.json")
+    with open(early_path, "w") as f:
+        json.dump(early, f, indent=2)
+    print("wrote", out_path, "and", early_path)
 
 
 if __name__ == "__main__":

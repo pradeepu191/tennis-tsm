@@ -19,6 +19,21 @@ from engine import git_commit, make_loader, metrics, pick_device, predict
 from models import build_model
 
 
+def clip_loss(frame_logits, labels, kind):
+    """kind "clip": CE on the mean of all T frame logits (TSN/TSM consensus).
+    kind "per_frame": mean over t of CE on the running mean of frames 0..t, i.e. the prediction
+    a causal stream would show at every step, so early frames are trained to be decisive too.
+    """
+    if kind == "clip":
+        return F.cross_entropy(frame_logits.mean(dim=1), labels)
+    if kind == "per_frame":
+        t = frame_logits.shape[1]
+        steps = torch.arange(1, t + 1, device=frame_logits.device, dtype=frame_logits.dtype).view(1, t, 1)
+        running = frame_logits.cumsum(dim=1) / steps
+        return F.cross_entropy(running.flatten(0, 1), labels.repeat_interleave(t))
+    raise ValueError(f"unknown train.loss {kind}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
@@ -29,9 +44,16 @@ def main():
     parser.add_argument("--batch-size", type=int, help="override train.batch_size (smoke tests only)")
     parser.add_argument("--workers", type=int, help="override train.num_workers")
     parser.add_argument("--no-pretrained", action="store_true", help="skip the ImageNet download (smoke tests)")
+    parser.add_argument("--seed", type=int, help="override cfg seed; the run name gets a _s<seed> suffix")
+    parser.add_argument("--tag", help="suffix for the run name, e.g. the device, so runs never overwrite each other")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+        cfg["name"] += f"_s{args.seed}"
+    if args.tag:
+        cfg["name"] += f"_{args.tag}"
     if args.frames_root:
         cfg["data"]["frames_root"] = args.frames_root
     if args.epochs:
@@ -82,8 +104,9 @@ def main():
         loss_sum, correct, seen = 0.0, 0, 0
         for clips, labels in train_loader:
             clips, labels = clips.to(device), labels.to(device)
-            logits = model(clips)
-            loss = F.cross_entropy(logits, labels)
+            frame_logits = model.forward_frames(clips)
+            logits = frame_logits.mean(dim=1)
+            loss = clip_loss(frame_logits, labels, train_cfg.get("loss", "clip"))
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
