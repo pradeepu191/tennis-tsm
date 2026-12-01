@@ -1,0 +1,7 @@
+base: base.yaml
+name: mbv2_tsm_hflip
+model:
+  backbone: mobilenet_v2
+  shift: causal
+train:
+  hflip: true
