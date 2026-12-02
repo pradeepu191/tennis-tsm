@@ -66,6 +66,12 @@ overwrites another run's results. `bash scripts/run_local.sh` trains and evaluat
 Ablations (frame count 8 vs 16, shift fraction) are overrides on `mbv2_tsm`.
 Stretch: ResNet-18 reference, INT8 quantization, continuous-stream detection.
 
+## External recordings
+
+The optional 25-clip external benchmark has its own preparation and evaluation
+workflow. See [docs/external-evaluation.md](docs/external-evaluation.md) for the
+dataset protocol, checkpoint requirements, commands, and output formats.
+
 ## Attribution
 
 The temporal shift idea and online MobileNetV2 design follow
