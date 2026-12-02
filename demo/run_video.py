@@ -71,8 +71,16 @@ def main():
     parser.add_argument("--stride-sec", type=float, help="seconds between model steps (default from THETIS)")
     parser.add_argument("--mirror", action="store_true", help="flip frames horizontally (other handedness)")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--threads", type=int, default=1, help="CPU inference threads")
+    parser.add_argument("--display", action="store_true", help="also show recorded video live; q to quit")
+    parser.add_argument("--check-only", action="store_true", help="load weights, decode one frame and check inference; no output file/window")
     args = parser.parse_args()
 
+    if not os.path.isfile(args.ckpt):
+        parser.error(f"trained checkpoint not found: {args.ckpt}; obtain best.pt from the training machine (see demo/README.md)")
+    if args.threads < 1 or (args.stride_sec is not None and args.stride_sec <= 0):
+        parser.error("--threads and --stride-sec must be positive")
+    torch.set_num_threads(args.threads)
     device = torch.device(args.device)
     model, cfg, checkpoint = load_checkpoint(args.ckpt, device)
     set_mode(model, "stream")
@@ -83,6 +91,22 @@ def main():
     cap = cv2.VideoCapture(args.video if args.video else args.webcam)
     if not cap.isOpened():
         raise SystemExit(f"cannot open {args.video or args.webcam}")
+    if args.check_only:
+        try:
+            ok, frame = cap.read()
+            if not ok:
+                raise SystemExit("source opened but no frame could be decoded")
+            if args.mirror:
+                frame = cv2.flip(frame, 1)
+            with torch.no_grad():
+                logits = model(preprocess_frame(frame, res).to(device))
+            if logits.shape != (1, len(classes)) or not torch.isfinite(logits).all():
+                raise SystemExit("invalid model output: check checkpoint/config/classes")
+            print(f"Preflight passed: checkpoint loaded, source decoded, finite logits for {len(classes)} classes on {device}.")
+            print("This checks execution only; rehearse predictions and camera framing before presenting.")
+        finally:
+            cap.release()
+        return
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     skip = max(1, round(fps * stride_sec))
     print(f"{cfg['name']} | {fps:.1f} fps source | model every {skip} frames ({skip / fps:.2f} s) | window {window}")
@@ -92,6 +116,9 @@ def main():
         out = args.out or os.path.splitext(args.video)[0] + "_tsm.mp4"
         w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         writer = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+        if not writer.isOpened():
+            cap.release()
+            raise SystemExit(f"cannot write {out}: check the parent directory and video codec")
 
     history = collections.deque(maxlen=window)
     probs, latency_ms, i = None, 0.0, 0
@@ -111,9 +138,10 @@ def main():
             frame = draw(frame, classes, probs, latency_ms)
             if writer is not None:
                 writer.write(frame)
-            else:
+            if writer is None or args.display:
                 cv2.imshow("tennis-tsm", frame)
-                if cv2.waitKey(1) & 0xFF == ord("q"):
+                delay = max(1, round(1000 / fps)) if args.video else 1
+                if cv2.waitKey(delay) & 0xFF == ord("q"):
                     break
             i += 1
     cap.release()
@@ -123,7 +151,7 @@ def main():
         with open(csv_path, "w", newline="") as f:
             csv.writer(f).writerows([["time_s"] + classes] + timeline)
         print(f"wrote {out} and {csv_path} ({len(timeline)} model steps)")
-    else:
+    if writer is None or args.display:
         cv2.destroyAllWindows()
 
 
