@@ -1,0 +1,11 @@
+base: base.yaml
+name: mbv2_tsm_k400_base
+# Kinetics-400 TSM start with our normal recipe (same as mbv2_tsm_hflip): isolates the effect of the
+# starting weights from the TSM repo's fine-tune recipe used in mbv2_tsm_k400.
+model:
+  backbone: mobilenet_v2
+  shift: causal
+  pretrained: kinetics_tsm
+  pretrained_path: ~/data/pretrained/TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth
+train:
+  hflip: true

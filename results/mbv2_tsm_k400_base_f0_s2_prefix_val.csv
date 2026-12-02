@@ -1,0 +1,9 @@
+config,mode,fraction,frames_used,accuracy,macro_f1
+mbv2_tsm_k400_base_f0_s2,stream,0.25,2,0.5056,0.4354
+mbv2_tsm_k400_base_f0_s2,stream,0.5,4,0.6917,0.6627
+mbv2_tsm_k400_base_f0_s2,stream,0.75,6,0.7583,0.7228
+mbv2_tsm_k400_base_f0_s2,stream,1.0,8,0.7639,0.7182
+mbv2_tsm_k400_base_f0_s2,resample,0.25,8,0.4778,0.4053
+mbv2_tsm_k400_base_f0_s2,resample,0.5,8,0.6583,0.6350
+mbv2_tsm_k400_base_f0_s2,resample,0.75,8,0.7417,0.6974
+mbv2_tsm_k400_base_f0_s2,resample,1.0,8,0.7639,0.7182

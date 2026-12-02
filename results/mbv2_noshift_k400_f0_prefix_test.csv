@@ -1,0 +1,9 @@
+config,mode,fraction,frames_used,accuracy,macro_f1
+mbv2_noshift_k400_f0,stream,0.25,2,0.4931,0.3980
+mbv2_noshift_k400_f0,stream,0.5,4,0.6042,0.4867
+mbv2_noshift_k400_f0,stream,0.75,6,0.6493,0.5353
+mbv2_noshift_k400_f0,stream,1.0,8,0.6424,0.5247
+mbv2_noshift_k400_f0,resample,0.25,8,0.5243,0.4301
+mbv2_noshift_k400_f0,resample,0.5,8,0.5972,0.4685
+mbv2_noshift_k400_f0,resample,0.75,8,0.6458,0.5321
+mbv2_noshift_k400_f0,resample,1.0,8,0.6424,0.5247

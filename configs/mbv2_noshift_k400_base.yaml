@@ -1,0 +1,11 @@
+base: base.yaml
+name: mbv2_noshift_k400_base
+# No-shift twin of mbv2_tsm_k400_base: same Kinetics TSM start (shift turned off) and same normal
+# recipe, so the paired difference isolates the temporal shift.
+model:
+  backbone: mobilenet_v2
+  shift: none
+  pretrained: kinetics_tsm
+  pretrained_path: ~/data/pretrained/TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth
+train:
+  hflip: true

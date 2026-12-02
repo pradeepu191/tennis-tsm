@@ -1,0 +1,66 @@
+{
+  "accuracy": 0.6851851851851852,
+  "macro_f1": 0.6442553190397293,
+  "per_class_recall": [
+    0.7777777777777778,
+    0.5555555555555556,
+    0.7777777777777778,
+    0.7592592592592593,
+    0.37037037037037035
+  ],
+  "confusion": [
+    [
+      63,
+      7,
+      0,
+      10,
+      1
+    ],
+    [
+      22,
+      45,
+      2,
+      11,
+      1
+    ],
+    [
+      3,
+      1,
+      63,
+      1,
+      13
+    ],
+    [
+      9,
+      4,
+      0,
+      41,
+      0
+    ],
+    [
+      3,
+      0,
+      14,
+      0,
+      10
+    ]
+  ],
+  "accuracy_by_skill": {
+    "beginner": 0.6,
+    "expert": 0.7916666666666666
+  },
+  "base_config": "mbv2_noshift_k400_base",
+  "fold": 4,
+  "seed": 2,
+  "config": "mbv2_noshift_k400_base_f4_s2",
+  "split": "val",
+  "classes": [
+    "forehand",
+    "backhand",
+    "serve",
+    "volley",
+    "smash"
+  ],
+  "train_commit": "dd97edd",
+  "epoch": 24
+}

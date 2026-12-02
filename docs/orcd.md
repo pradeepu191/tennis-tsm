@@ -53,6 +53,8 @@ python scripts/summarize.py mbv2_tsm_k400 mbv2_noshift_k400                 # va
 python scripts/summarize.py --split test mbv2_tsm_k400 mbv2_noshift_k400
 python scripts/summarize.py mbv2_tsm_k400 mbv2_tsm_hflip                    # Kinetics vs ImageNet start
 ```
+`mbv2_{tsm,noshift}_k400_base` use the same Kinetics start with our normal recipe (as `mbv2_tsm_hflip`);
+they beat the TSM-repo recipe above. All four were run with `SEEDS="- 1 2"` (15 jobs each).
 Bring results home with `rsync -av <kerb>@orcd-login.mit.edu:tennis-tsm/results/ results/`, or commit
 them on ORCD and push.
 
