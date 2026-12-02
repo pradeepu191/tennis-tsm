@@ -22,6 +22,7 @@ lightning_logs/
 __pycache__/
 *.pyc
 .venv/
+.venv-reproduce/
 venv/
 *.egg-info/
 .ipynb_checkpoints/
@@ -33,5 +34,8 @@ venv/
 .env
 .pytest_cache/
 logs/
+results/reproduced/
+.coverage
+htmlcov/
 # Understand-Anything knowledge graph (local tool output)
 .ua/

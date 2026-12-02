@@ -1,0 +1,50 @@
+{
+  "args": {
+    "checkpoints": "checkpoints",
+    "frames_root": "data/frames",
+    "out": "results/temporal_order_20261202_v2",
+    "split": "test",
+    "device": "cuda",
+    "workers": 2,
+    "seeds": [
+      1729,
+      1730,
+      1731,
+      1732,
+      1733,
+      1734,
+      1735,
+      1736,
+      1737,
+      1738
+    ],
+    "reference_metric_tolerance": 0.002,
+    "reference_note": "MBV3 no-shift: accuracy identical; macro-F1 differs by 0.0010223 from two near-tie clips (margins 0.00475 and 0.00211). TF32 explains one flip, remaining historical runtime/decode difference unresolved. Diagnostic preserved in temporal_order_20261202. Full FP32 retained for all interventions; other models reproduce exactly."
+  },
+  "torch": "2.15.0+cu132",
+  "numpy": "2.5.5",
+  "cuda": "13.2",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "git_head": "26625f90857fc4bf645d621e4a727f4f5c5281ba",
+  "git_status": " M .gitignore\n M bench/latency.py\n M results/runs.csv\n M scripts/orcd.sh\n M scripts/run_local.sh\n M scripts/submit_cv.sh\n M scripts/supercloud.sh\n M scripts/test_eval.sh\n M tests/test_model.py\n?? configs/resnet18_noshift_hflip.yaml\n?? configs/resnet18_tsm_hflip.yaml\n?? docs/resnet-comparison.md\n?? docs/temporal-order.md\n?? eval/temporal_order.py\n?? results/demo_verification_20261202.json\n?? results/figures/local_cuda_20261201/\n?? results/local_cuda_20261201_provenance.json\n?? results/local_cuda_20261201_summary.csv\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_earliness_test.json\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_earliness_val.json\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_errors_test.csv\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_errors_val.csv\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_prefix_test.csv\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_prefix_val.csv\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_test.json\n?? results/mbv2_noshift_hflip_f0_s0_local_cuda_20261201_val.json\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_earliness_test.json\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_earliness_val.json\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_errors_test.csv\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_errors_val.csv\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_prefix_test.csv\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_prefix_val.csv\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_test.json\n?? results/mbv2_tsm_hflip_f0_s0_local_cuda_20261201_val.json\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_earliness_test.json\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_earliness_val.json\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_errors_test.csv\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_errors_val.csv\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_prefix_test.csv\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_prefix_val.csv\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_test.json\n?? results/mbv3s_noshift_hflip_f0_s0_local_cuda_20261201_val.json\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_earliness_test.json\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_earliness_val.json\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_errors_test.csv\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_errors_val.csv\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_prefix_test.csv\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_prefix_val.csv\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_test.json\n?? results/mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_val.json\n?? results/proposal_audit_20261202.json\n?? results/proposal_checks_20261202.xml\n?? results/resnet_checks_20261202.xml\n?? results/resnet_full_checks_20261202.xml\n?? results/resnet_imagenet_20261202/\n?? results/resnet_imagenet_20261202_v2/\n?? results/temporal_order_20261202/\n?? results/temporal_order_20261202_v2/\n?? scripts/benchmark_resnet_budget.py\n?? scripts/check_temporal_reproduction.py\n?? scripts/evaluate_resnet_references.py\n?? scripts/report_local.py\n?? scripts/report_resnet.py\n?? scripts/report_resnet_single.py\n?? scripts/report_temporal_order.py\n?? scripts/resnet_comparison.py\n?? scripts/verify_local_demo.py\n?? tests/test_resnet.py\n?? tests/test_temporal_order.py\n?? tests/test_temporal_report.py\n",
+  "source_sha256": {
+    "models\\build.py": "10cd1c42e8a489c938bf9ced3be03676f3f1838c4101849f163586d533af5b49",
+    "models\\temporal_shift.py": "125712727bf2ab4f7d1f1651295c97d48aa187ed64c9a88002c704853b34f0ed",
+    "models\\__init__.py": "0d8e897820044d180f6af594df5f58666d3ba42737afb6f54ecfeaa411f394d4",
+    "eval\\temporal_order.py": "c532c64df3870ee52f3a566924267c92ff1ba888904870faa34b9e4e95648d60",
+    "engine.py": "7dfe6565d6aa80d176b703143d2938e43520f7dfd37afe82102fa3ca3f41935c",
+    "data\\dataset.py": "d8ae5345a4b2cc0600db59ecc4727d88315a305f8e6efd4585db747ca86cc7ce",
+    "data\\label_map.yaml": "159497ae2f2504738b5ba81b99a19da5df5a3010ac54a0d8fca52abd74cdef51",
+    "data\\splits\\subjects.json": "24955580f41aac374d753fff3af47059e985845160f88eb48ab8151f2cbc4947",
+    "data\\splits\\cv5.json": "870e1d70347eea133649bf374a5ac3198ac7dfb55b868eb1066c9d9ff68b3e58"
+  },
+  "frame_index_sha256": "6811836eab54153072caf10b49bb767e989880283fef7e5347d2722303e4b172",
+  "selected": [
+    "checkpoints\\mbv2_noshift_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "checkpoints\\mbv2_tsm_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "checkpoints\\mbv3s_noshift_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "checkpoints\\mbv3s_tsm_hflip_f0_s0_local_cuda_20261201\\best.pt"
+  ],
+  "precision": "float32, TF32 disabled; deterministic algorithms",
+  "normalization": "ImageNet mean/std from dataset.py"
+}

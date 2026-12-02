@@ -1,0 +1,2 @@
+# Saved-result tables and figures do not require PyTorch or the dataset.
+matplotlib>=3.8,<4
