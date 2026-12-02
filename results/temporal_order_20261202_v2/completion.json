@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "matched_pairs": 2,
+  "checkpoints": 4,
+  "test_clips": 288,
+  "subjects": 8,
+  "prediction_rows": 23040,
+  "unit_tests_passed": 6,
+  "artifact_audit_passed": true,
+  "reviewed_report": "poster_final/report.md",
+  "reviewed_figures": [
+    "accuracy_conditions",
+    "accuracy_drop",
+    "per_class_degradation"
+  ],
+  "torch": "2.15.0+cu132",
+  "torchvision": "0.29.2+cu132",
+  "pillow": "13.0.0",
+  "source_sha256": {
+    "source\\engine.py": "7dfe6565d6aa80d176b703143d2938e43520f7dfd37afe82102fa3ca3f41935c",
+    "source\\data\\dataset.py": "d8ae5345a4b2cc0600db59ecc4727d88315a305f8e6efd4585db747ca86cc7ce",
+    "source\\data\\label_map.yaml": "159497ae2f2504738b5ba81b99a19da5df5a3010ac54a0d8fca52abd74cdef51",
+    "source\\docs\\temporal-order.md": "1072e21221dcd10d737e7c18e67b828b0c34712190046c79b0f5d94c98e42aca",
+    "source\\eval\\temporal_order.py": "c532c64df3870ee52f3a566924267c92ff1ba888904870faa34b9e4e95648d60",
+    "source\\models\\build.py": "10cd1c42e8a489c938bf9ced3be03676f3f1838c4101849f163586d533af5b49",
+    "source\\models\\temporal_shift.py": "125712727bf2ab4f7d1f1651295c97d48aa187ed64c9a88002c704853b34f0ed",
+    "source\\models\\__init__.py": "0d8e897820044d180f6af594df5f58666d3ba42737afb6f54ecfeaa411f394d4",
+    "source\\scripts\\audit_temporal_order.py": "f3f8484e2f66844d5deb3a840900a728c7f3b486415fe580c784ed6763585ad8",
+    "source\\scripts\\check_temporal_reproduction.py": "015456db8ea5c588aa74328e7ecfafccccfa8c71b5a2b2732d9c74781f774ba5",
+    "source\\tests\\test_temporal_order.py": "f59f7a9f36a32d653ba737bbaa71d93f7685ded0c5e281d68b12e848b9a3a44d",
+    "source\\tests\\test_temporal_report.py": "d6fe0f2fd1316c52f573ac21fd3386cc5409e5ec86099e90981df7b799434682",
+    "source\\data\\splits\\cv5.json": "870e1d70347eea133649bf374a5ac3198ac7dfb55b868eb1066c9d9ff68b3e58",
+    "source\\data\\splits\\subjects.json": "24955580f41aac374d753fff3af47059e985845160f88eb48ab8151f2cbc4947"
+  }
+}

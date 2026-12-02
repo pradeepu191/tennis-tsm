@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "prediction_rows": 23040,
+  "matched_pairs": 2,
+  "checks": [
+    "checkpoint hashes unchanged",
+    "complete unique condition/replicate/clip grid",
+    "saved predictions match logits",
+    "aggregate metrics recomputed without ensembling",
+    "no-shift prediction invariance",
+    "deterministic nonidentity permutations identical within pairs"
+  ]
+}

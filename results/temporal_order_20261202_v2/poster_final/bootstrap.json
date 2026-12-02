@@ -1,0 +1,16 @@
+{
+  "seed": 20261202,
+  "replicates": 2000,
+  "subjects": [
+    6,
+    8,
+    13,
+    30,
+    34,
+    39,
+    41,
+    44
+  ],
+  "method": "Paired percentile subject-cluster bootstrap; draw subjects with replacement, retain every clip and all model/condition/replicate pairings. Average replicate metrics, not predictions.",
+  "limitations": "Eight held-out subjects; conditional on one trained pair per backbone. No training-run uncertainty."
+}

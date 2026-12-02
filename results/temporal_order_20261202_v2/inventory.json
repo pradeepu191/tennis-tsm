@@ -1,0 +1,307 @@
+[
+  {
+    "path": "checkpoints\\mbv2_noshift_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "sha256": "01f8014ecb9cc1c989bcdb20df655b4b76629471759f2493df49f6aa4a8b71d0",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v2",
+        "pretrained": "imagenet",
+        "shift": "none",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv2_noshift_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv2_noshift_hflip"
+    },
+    "epoch": 6,
+    "train_commit": "26625f9-dirty",
+    "classes": [
+      "forehand",
+      "backhand",
+      "serve",
+      "volley",
+      "smash"
+    ]
+  },
+  {
+    "path": "checkpoints\\mbv2_tsm_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "sha256": "50d65bf07289c5bfb73ac3ab841f915e823e70fea3831aecad58ffe460997a92",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v2",
+        "pretrained": "imagenet",
+        "shift": "causal",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv2_tsm_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv2_tsm_hflip"
+    },
+    "epoch": 13,
+    "train_commit": "26625f9-dirty",
+    "classes": [
+      "forehand",
+      "backhand",
+      "serve",
+      "volley",
+      "smash"
+    ]
+  },
+  {
+    "path": "checkpoints\\mbv3s_noshift_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "sha256": "0835821c96f6035af7db3c7ce397052259aebd18aa1404ce5811d81a3ec30ceb",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v3_small",
+        "pretrained": "imagenet",
+        "shift": "none",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv3s_noshift_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv3s_noshift_hflip"
+    },
+    "epoch": 20,
+    "train_commit": "26625f9-dirty",
+    "classes": [
+      "forehand",
+      "backhand",
+      "serve",
+      "volley",
+      "smash"
+    ]
+  },
+  {
+    "path": "checkpoints\\mbv3s_tsm_hflip_f0_s0_local_cuda_20261201\\best.pt",
+    "sha256": "251397ce10a6f1b7684891470dc6bd46339662168b3c2b72a5a6dc39b94212c0",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v3_small",
+        "pretrained": "imagenet",
+        "shift": "causal",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv3s_tsm_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv3s_tsm_hflip"
+    },
+    "epoch": 16,
+    "train_commit": "26625f9-dirty",
+    "classes": [
+      "forehand",
+      "backhand",
+      "serve",
+      "volley",
+      "smash"
+    ]
+  },
+  {
+    "path": "checkpoints\\resnet18_noshift_hflip_f0_s0_resnet_imagenet_20261202_v2\\best.pt",
+    "sha256": "7d75c2f4276f7eb43107defa201671635d99628145d7107a4aa6655b9c2f36e9",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "C:\\Users\\Denley\\Downloads\\tiny_ml\\tennis-tsm\\data\\frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "resnet18",
+        "pretrained": "imagenet",
+        "shift": "none",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "resnet18_noshift_hflip_f0_s0_resnet_imagenet_20261202_v2",
+      "base_name": "resnet18_noshift_hflip"
+    },
+    "epoch": 10,
+    "train_commit": "26625f9-dirty",
+    "classes": [
+      "forehand",
+      "backhand",
+      "serve",
+      "volley",
+      "smash"
+    ]
+  }
+]

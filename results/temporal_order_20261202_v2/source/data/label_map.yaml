@@ -1,0 +1,39 @@
+# THETIS 12 shot types -> 5 major stroke classes.
+# Keys are the VIDEO_RGB/ folder names. `token` is the action string used in file names
+# (p{subject}_{token}_s{repeat}.avi). Both verified against the THETIS repo listing:
+# 12 folders x 55 subjects x 3 repeats = 1,980 RGB clips, no exceptions.
+classes: [forehand, backhand, serve, volley, smash]
+
+map:
+  forehand_flat: forehand
+  forehand_openstands: forehand
+  forehand_slice: forehand
+  backhand: backhand
+  backhand2hands: backhand
+  backhand_slice: backhand
+  flat_service: serve
+  kick_service: serve
+  slice_service: serve
+  forehand_volley: volley
+  backhand_volley: volley
+  smash: smash
+
+token:
+  forehand_flat: foreflat
+  forehand_openstands: foreopen
+  forehand_slice: fslice
+  backhand: backhand
+  backhand2hands: backhand2h
+  backhand_slice: bslice
+  flat_service: serflat
+  kick_service: serkick
+  slice_service: serslice
+  forehand_volley: fvolley
+  backhand_volley: bvolley
+  smash: smash
+
+# Clip counts over all subjects (165 per fine class):
+# forehand 495, backhand 495, serve 495, volley 330, smash 165.
+# Imbalanced 3:3:3:2:1, so report macro-F1 and per-class recall, not just accuracy.
+#
+# Subjects p1-p31 are beginners and p32-p55 are experts (THETIS README).

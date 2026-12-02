@@ -1,0 +1,17 @@
+backbone,initialization,fold,seed,condition,metric,contrast,value,low,high
+mobilenet_v2,imagenet,0,0,normal,accuracy,TSM minus no-shift advantage,0.02083333333333337,-0.06944444444444442,0.09027777777777779
+mobilenet_v2,imagenet,0,0,normal,macro_f1,TSM minus no-shift advantage,0.05228120839621386,-0.01996775711606131,0.10582788472183884
+mobilenet_v2,imagenet,0,0,reversed,accuracy,TSM minus no-shift degradation,0.0625,0.02777777777777779,0.09722222222222215
+mobilenet_v2,imagenet,0,0,reversed,macro_f1,TSM minus no-shift degradation,0.05951526347513092,0.029967833591806946,0.08909349751942716
+mobilenet_v2,imagenet,0,0,shuffled,accuracy,TSM minus no-shift degradation,0.05416666666666681,0.028446180555555242,0.07465277777777779
+mobilenet_v2,imagenet,0,0,shuffled,macro_f1,TSM minus no-shift degradation,0.06673622597160334,0.03668766647885639,0.09683496669999646
+mobilenet_v2,imagenet,0,0,repeated,accuracy,TSM minus no-shift degradation,0.02126736111111116,-0.06599392361111109,0.0954861111111111
+mobilenet_v2,imagenet,0,0,repeated,macro_f1,TSM minus no-shift degradation,0.036648211722470125,-0.039649797688944596,0.1040819309164148
+mobilenet_v3_small,imagenet,0,0,normal,accuracy,TSM minus no-shift advantage,-0.01388888888888884,-0.09375,0.0625
+mobilenet_v3_small,imagenet,0,0,normal,macro_f1,TSM minus no-shift advantage,-0.020498033454062203,-0.08711899122489432,0.05057846212324208
+mobilenet_v3_small,imagenet,0,0,reversed,accuracy,TSM minus no-shift degradation,0.03819444444444442,0.01388888888888884,0.06597222222222227
+mobilenet_v3_small,imagenet,0,0,reversed,macro_f1,TSM minus no-shift degradation,0.0382535708647212,-3.323724764500695e-05,0.07230813916903385
+mobilenet_v3_small,imagenet,0,0,shuffled,accuracy,TSM minus no-shift degradation,0.03298611111111116,0.0045052083333332665,0.05834201388888896
+mobilenet_v3_small,imagenet,0,0,shuffled,macro_f1,TSM minus no-shift degradation,0.06155805851613183,0.012481881042843203,0.10721231040779028
+mobilenet_v3_small,imagenet,0,0,repeated,accuracy,TSM minus no-shift degradation,-0.007812499999999889,-0.059038628472222236,0.03778211805555545
+mobilenet_v3_small,imagenet,0,0,repeated,macro_f1,TSM minus no-shift degradation,-0.02617664901297656,-0.07159204020365768,0.021202803011171924

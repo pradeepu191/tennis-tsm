@@ -1,0 +1,17 @@
+{
+  "source_sha256": "17280a8e723621333b63ee150e9105f4789e1106e8494910bbfc18e2f526ed30",
+  "args": {
+    "input": "results/temporal_order_20261202_v2",
+    "out": "results/temporal_order_20261202_v2/poster_final",
+    "bootstrap": 2000,
+    "seed": 20261202
+  },
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "matplotlib": "3.11.2",
+  "inputs": {
+    "results\\temporal_order_20261202_v2\\aggregate.csv": "99931eef8eb3a6143232497ffbbb31048e88baa92fc8f317f23ba3a1103db4cb",
+    "results\\temporal_order_20261202_v2\\per_class.csv": "3d9129e5efc2b487b702bd4c6c00f771dfb88dcd28470138f4b77f2273d58685",
+    "results\\temporal_order_20261202_v2\\provenance.json": "f3a77b829e4734afc6739abffd9140e5300f2116c9eac9976fc6e1888eb8500d"
+  }
+}

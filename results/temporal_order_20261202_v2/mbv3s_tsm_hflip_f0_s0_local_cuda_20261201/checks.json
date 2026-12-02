@@ -1,0 +1,14 @@
+{
+  "order_max_abs": 0.0,
+  "repeated_single_max_abs": 0.0,
+  "isolation_max_abs": 2.384185791015625e-07,
+  "saved_reference": "C:\\Users\\Denley\\Downloads\\tiny_ml\\tennis-tsm\\results\\mbv3s_tsm_hflip_f0_s0_local_cuda_20261201_test.json",
+  "saved_metric_differences": {
+    "accuracy": 0.0,
+    "macro_f1": 0.0
+  },
+  "saved_confusion_equal": true,
+  "reference_metric_tolerance": 0.002,
+  "reference_note": "MBV3 no-shift: accuracy identical; macro-F1 differs by 0.0010223 from two near-tie clips (margins 0.00475 and 0.00211). TF32 explains one flip, remaining historical runtime/decode difference unresolved. Diagnostic preserved in temporal_order_20261202. Full FP32 retained for all interventions; other models reproduce exactly.",
+  "saved_confusion_l1_difference": 0
+}

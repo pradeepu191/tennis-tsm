@@ -1,0 +1,62 @@
+[
+  {
+    "model": "mbv3s_noshift_hflip_f0_s0_local_cuda_20261201",
+    "clip_id": "p13_bslice_s1",
+    "truth": 1,
+    "historical_prediction": 1,
+    "current_prediction": 3,
+    "current_margin": 0.004750967025756836,
+    "single_clip_tf32": {
+      "False": {
+        "logits": [
+          -1.9592677354812622,
+          2.4155514240264893,
+          -1.0229521989822388,
+          2.420304775238037,
+          -1.9880168437957764
+        ],
+        "prediction": 3
+      },
+      "True": {
+        "logits": [
+          -1.9559489488601685,
+          2.41873836517334,
+          -1.021013855934143,
+          2.4107143878936768,
+          -1.9854799509048462
+        ],
+        "prediction": 1
+      }
+    }
+  },
+  {
+    "model": "mbv3s_noshift_hflip_f0_s0_local_cuda_20261201",
+    "clip_id": "p13_fvolley_s3",
+    "truth": 3,
+    "historical_prediction": 0,
+    "current_prediction": 3,
+    "current_margin": 0.002112150192260742,
+    "single_clip_tf32": {
+      "False": {
+        "logits": [
+          1.0173813104629517,
+          -2.5882487297058105,
+          0.8337746858596802,
+          1.019494652748108,
+          -0.06580361723899841
+        ],
+        "prediction": 3
+      },
+      "True": {
+        "logits": [
+          1.0175234079360962,
+          -2.5819129943847656,
+          0.8316490650177002,
+          1.018413782119751,
+          -0.06689642369747162
+        ],
+        "prediction": 3
+      }
+    }
+  }
+]
