@@ -30,6 +30,7 @@ train:
 
 eval:
   prefix_fractions: [0.25, 0.5, 0.75, 1.0]
+  earliness_ratio: 0.9                 # earliness = first prefix reaching this share of full-clip accuracy
 
 bench:
   device: cpu

@@ -1,0 +1,14 @@
+base: base.yaml
+name: mbv2_noshift_k400
+# Matched baseline for mbv2_tsm_k400: same checkpoint and recipe, shift off. The TSM repo publishes
+# no TSN (no-shift) MobileNetV2 Kinetics checkpoint, so both start from the TSM weights.
+model:
+  backbone: mobilenet_v2
+  shift: none
+  pretrained: kinetics_tsm
+  pretrained_path: ~/data/pretrained/TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth
+  dropout: 0.8
+train:
+  hflip: true
+  partial_bn: true
+  lr: 0.000125

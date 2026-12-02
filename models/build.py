@@ -1,4 +1,7 @@
 """Model factory: 2D backbone, optional causal shift, average-over-time consensus head."""
+import os
+
+import torch
 import torch.nn as nn
 import torchvision
 
@@ -28,6 +31,25 @@ def _wrap_resnet(net, num_frames, shift_div):
             block.conv1 = CausalShift(block.conv1, num_frames, shift_div)
 
 
+def load_tsm_kinetics(net, path):
+    """Load the official TSM MobileNetV2 Kinetics-400 checkpoint (mit-han-lab/temporal-shift-module,
+    TSM_kinetics_RGB_mobilenetv2_shift8_blockres_avg_segment8_e100_dense.pth) into torchvision's
+    mobilenet_v2. Same layers in the same order; only names differ (TSM: features.N.conv.K[.net],
+    torchvision: nested ConvBNReLU). So tensors are matched in order and every shape is checked.
+    The 400-class head is dropped, as the repo's --tune_from does for a new dataset; the released file
+    stores it as base_model.classifier (test_models.py maps that name to new_fc), keys without "module."."""
+    state = torch.load(path, map_location="cpu")
+    theirs = [(k, v) for k, v in state.get("state_dict", state).items() if "fc" not in k and "classifier" not in k]
+    ours = [k for k in net.state_dict() if not k.startswith("classifier")]
+    if len(theirs) != len(ours):
+        raise ValueError(f"{path}: {len(theirs)} backbone tensors, torchvision mobilenet_v2 has {len(ours)}")
+    target = net.state_dict()
+    for name, (their_name, value) in zip(ours, theirs):
+        if value.shape != target[name].shape:
+            raise ValueError(f"{their_name} {tuple(value.shape)} does not fit {name} {tuple(target[name].shape)}")
+    net.load_state_dict({name: value for name, (_, value) in zip(ours, theirs)}, strict=False)
+
+
 class VideoClassifier(nn.Module):
     def __init__(self, backbone, num_frames):
         super().__init__()
@@ -53,7 +75,10 @@ def build_model(cfg):
     model_cfg = cfg["model"]
     num_frames = cfg["data"]["num_frames"]
     name = model_cfg["backbone"]
-    weights = "IMAGENET1K_V1" if model_cfg["pretrained"] == "imagenet" else None
+    pretrained = model_cfg["pretrained"]
+    weights = "IMAGENET1K_V1" if pretrained == "imagenet" else None
+    if pretrained == "kinetics_tsm" and name != "mobilenet_v2":
+        raise ValueError("pretrained: kinetics_tsm exists only for mobilenet_v2")
     num_classes = model_cfg["num_classes"]
 
     if name == "mobilenet_v2":
@@ -70,6 +95,11 @@ def build_model(cfg):
         wrap = _wrap_resnet
     else:
         raise ValueError(f"unknown backbone {name}")
+
+    if pretrained == "kinetics_tsm":
+        load_tsm_kinetics(net, os.path.expanduser(model_cfg["pretrained_path"]))
+    if "dropout" in model_cfg:  # TSM's small-dataset fine-tuning uses 0.8; torchvision default 0.2
+        net.classifier[0].p = model_cfg["dropout"]
 
     if model_cfg["shift"] == "causal":
         wrap(net, num_frames, model_cfg["shift_div"])

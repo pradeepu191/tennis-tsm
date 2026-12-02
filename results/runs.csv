@@ -95,3 +95,35 @@ date,config,git_commit,split,num_frames,shift,shift_div,accuracy,macro_f1,median
 2026-12-01,mbv2_noshift_hflip_f4,d57d246-dirty,test,8,none,8,0.6458,0.6122,,,,,,
 2026-12-01,mbv2_noshift_hflip_f4_s1,d57d246-dirty,test,8,none,8,0.7049,0.6472,,,,,,
 2026-12-01,mbv2_noshift_hflip_f4_s2,d57d246-dirty,test,8,none,8,0.6389,0.6096,,,,,,
+2026-12-01,mbv2_tsm_s0_mps,9065e68,val,8,causal,8,0.7396,0.7157,,,,,,mps
+2026-12-01,mbv2_noshift_s0_mps,9065e68,val,8,none,8,0.7465,0.7241,,,,,,mps
+2026-12-01,mbv3s_tsm_s0_mps,9065e68,val,8,causal,8,0.7083,0.6591,,,,,,mps
+2026-12-01,mbv3s_noshift_s0_mps,9065e68,val,8,none,8,0.7292,0.6834,,,,,,mps
+2026-12-01,mbv2_tsm_pf_s0_mps,9065e68,val,8,causal,8,0.6701,0.6102,,,,,,mps
+2026-12-01,mbv3s_tsm_pf_s0_mps,9065e68,val,8,causal,8,0.6389,0.5888,,,,,,mps
+2026-12-01,mbv2_tsm_s1_mps,9065e68,val,8,causal,8,0.7500,0.7164,,,,,,mps
+2026-12-01,mbv2_noshift_s1_mps,9065e68,val,8,none,8,0.7292,0.7053,,,,,,mps
+2026-12-01,mbv3s_tsm_s1_mps,9065e68,val,8,causal,8,0.6701,0.6307,,,,,,mps
+2026-12-01,mbv3s_noshift_s1_mps,9065e68,val,8,none,8,0.6944,0.6566,,,,,,mps
+2026-12-01,mbv2_tsm_pf_s1_mps,9065e68,val,8,causal,8,0.6632,0.6281,,,,,,mps
+2026-12-01,mbv3s_tsm_pf_s1_mps,9065e68,val,8,causal,8,0.6632,0.6222,,,,,,mps
+2026-12-01,mbv2_tsm_s2_mps,9065e68,val,8,causal,8,0.7118,0.6849,,,,,,mps
+2026-12-01,mbv2_noshift_s2_mps,9065e68,val,8,none,8,0.7014,0.6638,,,,,,mps
+2026-12-01,mbv3s_tsm_s2_mps,9065e68,val,8,causal,8,0.7188,0.6733,,,,,,mps
+2026-12-01,mbv3s_noshift_s2_mps,9065e68,val,8,none,8,0.7257,0.6835,,,,,,mps
+2026-12-01,mbv2_tsm_pf_s2_mps,9065e68,val,8,causal,8,0.6285,0.5792,,,,,,mps
+2026-12-01,mbv3s_tsm_pf_s2_mps,9065e68,val,8,causal,8,0.6493,0.5995,,,,,,mps
+2026-12-01,mbv3s_tsm_hflip_f0_s0_mps,6639008,val,8,causal,8,0.6583,0.6188,,,,,,mps
+2026-12-01,mbv3s_noshift_hflip_f0_s0_mps,1ad844b,val,8,none,8,0.6556,0.5827,,,,,,mps
+2026-12-01,mbv3s_tsm_hflip_f1_s0_mps,1ad844b,val,8,causal,8,0.7056,0.6568,,,,,,mps
+2026-12-01,mbv3s_noshift_hflip_f1_s0_mps,1ad844b,val,8,none,8,0.7111,0.6578,,,,,,mps
+2026-12-01,mbv3s_tsm_hflip_f2_s0_mps,1ad844b,val,8,causal,8,0.6574,0.6042,,,,,,mps
+2026-12-01,mbv3s_noshift_hflip_f2_s0_mps,1ad844b,val,8,none,8,0.6790,0.6234,,,,,,mps
+2026-12-01,mbv3s_tsm_hflip_f3_s0_mps,1ad844b,val,8,causal,8,0.6759,0.6048,,,,,,mps
+2026-12-01,mbv3s_noshift_hflip_f3_s0_mps,1ad844b,val,8,none,8,0.7130,0.6348,,,,,,mps
+2026-12-01,mbv3s_tsm_hflip_f4_s0_mps,1ad844b,val,8,causal,8,0.5494,0.5150,,,,,,mps
+2026-12-01,mbv3s_noshift_hflip_f4_s0_mps,1ad844b,val,8,none,8,0.5957,0.5701,,,,,,mps
+2026-12-01,mbv2_tsm_hflip,3a14e38,bench,8,causal,8,,,11.163,89.6,488,2.230,0.3262,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=10.04ms, mean=11.17ms, p95=11.45ms, preproc=1.31ms, b16_clips_per_s=3.4, cache=0.103MB, peak_act=9.19MB; paper protocol"
+2026-12-01,mbv2_noshift_hflip,3a14e38,bench,8,none,8,,,10.694,93.5,482,2.230,0.3262,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=9.33ms, mean=10.74ms, p95=10.96ms, preproc=1.31ms, b16_clips_per_s=3.4, cache=0.000MB, peak_act=9.19MB; paper protocol"
+2026-12-01,mbv3s_tsm,3a14e38,bench,8,causal,8,,,10.009,99.9,456,1.523,0.0615,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=8.65ms, mean=10.02ms, p95=10.13ms, preproc=1.31ms, b16_clips_per_s=11.6, cache=0.025MB, peak_act=1.72MB; paper protocol"
+2026-12-01,mbv3s_noshift,3a14e38,bench,8,none,8,,,9.928,100.7,457,1.523,0.0615,"cpu x1thr, 200+1000 runs, latency/fps include preprocessing, model_only_mean=8.59ms, mean=9.95ms, p95=10.08ms, preproc=1.31ms, b16_clips_per_s=11.6, cache=0.000MB, peak_act=1.72MB; paper protocol"

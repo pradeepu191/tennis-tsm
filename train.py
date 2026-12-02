@@ -12,6 +12,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 
 from config import load_config
@@ -31,6 +32,7 @@ def main():
     parser.add_argument("--fold", type=int, help="cross-validation fold (0-4), adds _f<fold> to the run name")
     parser.add_argument("--workers", type=int, help="override train.num_workers")
     parser.add_argument("--no-pretrained", action="store_true", help="skip the ImageNet download (smoke tests)")
+    parser.add_argument("--tag", help="suffix for the run name, e.g. the device, so runs never overwrite each other")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -51,6 +53,8 @@ def main():
     if args.seed is not None:
         cfg["seed"] = args.seed
         cfg["name"] += f"_s{args.seed}"
+    if args.tag:
+        cfg["name"] += f"_{args.tag}"
     train_cfg = cfg["train"]
 
     random.seed(cfg["seed"])
@@ -64,6 +68,11 @@ def main():
     num_classes = len(classes)
 
     model = build_model(cfg).to(device)
+    # TSM partial BN (ops/models.py TSN.train): every BatchNorm after the first keeps its
+    # pretrained statistics and affine parameters. The TSM paper freezes BN on small datasets.
+    frozen_bn = [m for m in model.modules() if isinstance(m, nn.BatchNorm2d)][1:] if train_cfg.get("partial_bn") else []
+    for m in frozen_bn:
+        m.weight.requires_grad = m.bias.requires_grad = False
     optimizer = torch.optim.SGD(
         model.parameters(),
         lr=train_cfg["lr"],
@@ -88,6 +97,8 @@ def main():
     for epoch in range(1, train_cfg["epochs"] + 1):
         start = time.time()
         model.train()
+        for m in frozen_bn:
+            m.eval()
         loss_sum, correct, seen = 0.0, 0, 0
         for clips, labels in train_loader:
             clips, labels = clips.to(device), labels.to(device)

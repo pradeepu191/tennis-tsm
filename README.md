@@ -42,6 +42,11 @@ python eval/prefix.py   --config configs/mbv2_tsm.yaml --ckpt path/to/best.pt
 python bench/latency.py --config configs/mbv2_tsm.yaml
 ```
 
+Seeds and local runs: `train.py --seed N --tag mps` names the run `<config>_s<N>_mps` so it never
+overwrites another run's results. `bash scripts/run_local.sh` trains and evaluates the whole queue
+(resumable). Demo on a recorded video:
+`python demo/run_video.py --ckpt path/to/best.pt --video clip.mp4`.
+
 ## Rules that keep comparisons valid
 
 1. Never edit `data/splits/subjects.json` or `data/label_map.yaml` without telling everyone. Every result depends on them.

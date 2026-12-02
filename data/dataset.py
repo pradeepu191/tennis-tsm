@@ -15,6 +15,11 @@ MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
 
+def prefix_cutoff(num_available, prefix_fraction=1.0):
+    """Number of leading frames observed at `prefix_fraction` of the clip."""
+    return max(1, int(num_available * prefix_fraction))
+
+
 def sample_indices(num_available, num_frames, prefix_fraction=1.0):
     """Uniformly sample `num_frames` indices from the first `prefix_fraction` of a clip.
 
@@ -22,7 +27,7 @@ def sample_indices(num_available, num_frames, prefix_fraction=1.0):
     deterministic. prefix_fraction < 1 is the "resample" early-recognition setting: frames
     past the cutoff are never seen. Indices are 0-based and in temporal order.
     """
-    usable = max(1, int(num_available * prefix_fraction))
+    usable = prefix_cutoff(num_available, prefix_fraction)
     indices = []
     for i in range(num_frames):
         indices.append(min(usable - 1, int((i + 0.5) * usable / num_frames)))
@@ -50,6 +55,12 @@ def crop_and_resize(frames, train, resolution, hflip):
     if train and hflip and random.random() < 0.5:
         frames = frames.flip(-1)
     return (frames - MEAN) / STD
+
+
+def preprocess_frame(raw_bgr, resolution):
+    """One raw camera frame (H, W, 3) uint8 BGR -> model input (1, 1, 3, res, res), same as eval."""
+    frame = torch.from_numpy(np.ascontiguousarray(raw_bgr[:, :, ::-1])).permute(2, 0, 1).float().div_(255.0)
+    return crop_and_resize(frame.unsqueeze(0), train=False, resolution=resolution, hflip=False).unsqueeze(0)
 
 
 class StrokeClips(Dataset):

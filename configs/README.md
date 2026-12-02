@@ -23,3 +23,9 @@ python scripts/summarize.py mbv3s_tsm mbv3s_noshift
 ```
 
 `summarize.py` compares the first config against each of the others, matched fold by fold.
+
+Mac (MPS) runs, tagged `_mps` in results/:
+- `mbv3s_tsm_hflip` / `mbv3s_noshift_hflip` are the same models as `mbv3s_tsm` / `mbv3s_noshift`
+  (flip is now the default); the names predate that change.
+- `mbv3s_tsm_s*_mps` / `mbv3s_noshift_s*_mps` (fixed split, 3 seeds) were trained before flip became
+  the default, so they are no-flip runs despite the config name.

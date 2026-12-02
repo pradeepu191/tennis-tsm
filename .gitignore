@@ -33,3 +33,5 @@ venv/
 .env
 .pytest_cache/
 logs/
+# Understand-Anything knowledge graph (local tool output)
+.ua/

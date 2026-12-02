@@ -28,13 +28,19 @@ def pick_device(name="auto"):
 def git_commit():
     result = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     commit = result.stdout.strip() or "unknown"
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True)
+    # results/ is excluded: evaluation itself appends to the tracked results/runs.csv, which
+    # would otherwise mark every run after the first as "-dirty" although the code is unchanged.
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":!results"],
+                           cwd=ROOT, capture_output=True, text=True)
     if dirty.stdout.strip():
         commit += "-dirty"
     return commit
 
 
-def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None):
+def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None, persistent=True):
+    """persistent=False for loaders iterated once: their workers then shut down when the pass ends,
+    instead of in a garbage-collection finalizer, which can deadlock on macOS when one script
+    creates many loaders in a row (eval/prefix.py)."""
     dataset = StrokeClips(cfg, split, train=train, prefix_fraction=prefix_fraction)
     if workers is None:
         workers = cfg["train"]["num_workers"]
@@ -44,7 +50,7 @@ def make_loader(cfg, split, train=False, prefix_fraction=1.0, workers=None):
         shuffle=train,
         drop_last=train,
         num_workers=workers,
-        persistent_workers=workers > 0,
+        persistent_workers=persistent and workers > 0,
     )
 
 

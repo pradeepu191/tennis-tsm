@@ -1,0 +1,9 @@
+config,mode,fraction,frames_used,accuracy,macro_f1
+mbv3s_tsm_hflip_f0_s0_mps,stream,0.25,2,0.4111,0.3554
+mbv3s_tsm_hflip_f0_s0_mps,stream,0.5,4,0.6139,0.5740
+mbv3s_tsm_hflip_f0_s0_mps,stream,0.75,6,0.6417,0.5951
+mbv3s_tsm_hflip_f0_s0_mps,stream,1.0,8,0.6583,0.6188
+mbv3s_tsm_hflip_f0_s0_mps,resample,0.25,8,0.4306,0.3622
+mbv3s_tsm_hflip_f0_s0_mps,resample,0.5,8,0.6250,0.5909
+mbv3s_tsm_hflip_f0_s0_mps,resample,0.75,8,0.6611,0.6383
+mbv3s_tsm_hflip_f0_s0_mps,resample,1.0,8,0.6583,0.6188
