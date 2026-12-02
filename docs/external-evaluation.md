@@ -10,16 +10,28 @@ One correct clip changes accuracy by four percentage points; treat small differe
 
 - The remaining 25 MP4s were fully decoded and prepared into 2,526 JPEG frames.
 - Removed clips: `forehand_06`, `backhand_06`, `volley_06`.
-- Prepared dataset: `recordings/external_tennis/prepared_25/`.
+- Prepared dataset in this checkout: `recordings/recordings/external_tennis/prepared_25/`
+  (the imported archive contains an extra `recordings/` directory).
 - `manifest.csv` / `manifest.json` are the active 25-clip inventory. The original
   export manifests are preserved as historical records and still contain 28 entries.
 - `contact_sheet.jpg` shows first/middle/last frames for all 25 clips.
 - `preparation.json` records counts, source hashes, frame hashes, and preprocessing.
 - Footage and prepared frames remain local and Git-ignored under `recordings/`.
-- Trained checkpoints were not present during preparation. No external model
-  accuracy has been measured yet. Synthetic test weights are only for software tests.
+- The 2026-12-02 evaluation uses all five available trained checkpoints: the four
+  flip-trained MobileNet variants and ResNet-18 no-shift, all fold 0 / seed 0.
+  See [the custom-data report](../results/external_tennis/custom_20261202/README.md)
+  for measured results, THETIS comparisons, prediction files, and limitations.
+  Synthetic test weights are only for software tests.
 
 ## Preprocessing and evaluation protocol
+
+The follow-up [TSM diagnosis](../results/external_tennis/diagnosis_20261202/README.md)
+found TF32-sensitive V3 predictions. The evaluator now defaults to full FP32 and
+records cuDNN/matmul TF32 flags; `--allow-tf32` explicitly opts into reduced
+precision. The original custom report used inherited GPU precision settings and
+is retained as historical evidence. Full-FP32 MobileNet scores and preprocessing
+sensitivity checks are documented in the diagnosis; original prefix curves were
+not recomputed in that investigation.
 
 The portrait videos are fitted into 256 × 256 squares with black side padding,
 preserving the entire recorded image and aspect ratio. The model's existing
@@ -93,6 +105,9 @@ Example with one checkpoint per model (replace paths with actual files):
   checkpoints/mbv3s_tsm_f0/best.pt \
   checkpoints/mbv3s_noshift_f0/best.pt
 ```
+
+For the imported folder layout in this checkout, also pass
+`--data-root recordings/recordings/external_tennis/prepared_25`.
 
 Pass multiple folds/seeds in the same command to evaluate all of them. `auto`
 selects CUDA, then MPS, then CPU. The script is tested on CPU; MPS was unavailable

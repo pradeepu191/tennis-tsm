@@ -1,0 +1,138 @@
+{
+  "accuracy": 0.2,
+  "macro_f1": 0.06896551724137931,
+  "per_class_recall": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+  ],
+  "confusion": [
+    [
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      4,
+      0
+    ]
+  ],
+  "config": "mbv2_tsm_hflip_f0_s0_local_cuda_20261201",
+  "base_config": "mbv2_tsm_hflip",
+  "fold": 0,
+  "seed": 0,
+  "backbone": "mobilenet_v2",
+  "shift": "causal",
+  "num_frames": 8,
+  "num_clips": 25,
+  "training_hflip": true,
+  "core_config": "mbv2_tsm_hflip",
+  "checkpoint_config": {
+    "seed": 0,
+    "data": {
+      "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+      "splits": "data/splits/subjects.json",
+      "label_map": "data/label_map.yaml",
+      "cv_splits": "data/splits/cv5.json",
+      "num_frames": 8,
+      "resolution": 224,
+      "sampling": "uniform",
+      "handedness": "data/handedness.csv",
+      "canonicalize_handedness": false,
+      "fold": 0
+    },
+    "model": {
+      "backbone": "mobilenet_v2",
+      "pretrained": "imagenet",
+      "shift": "causal",
+      "shift_div": 8,
+      "num_classes": 5
+    },
+    "train": {
+      "epochs": 25,
+      "batch_size": 8,
+      "lr": 0.00125,
+      "weight_decay": 0.0005,
+      "momentum": 0.9,
+      "num_workers": 4,
+      "hflip": true
+    },
+    "eval": {
+      "prefix_fractions": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "earliness_ratio": 0.9
+    },
+    "bench": {
+      "device": "cpu",
+      "warmup_frames": 20,
+      "timed_frames": 200,
+      "include_preprocessing": true
+    },
+    "name": "mbv2_tsm_hflip_f0_s0_local_cuda_20261201",
+    "base_name": "mbv2_tsm_hflip"
+  },
+  "classes": [
+    "forehand",
+    "backhand",
+    "serve",
+    "volley",
+    "smash"
+  ],
+  "checkpoint": "C:\\Users\\Denley\\Downloads\\tiny_ml\\tennis-tsm\\checkpoints\\mbv2_tsm_hflip_f0_s0_local_cuda_20261201\\best.pt",
+  "checkpoint_sha256": "50d65bf07289c5bfb73ac3ab841f915e823e70fea3831aecad58ffe460997a92",
+  "train_commit": "26625f9-dirty",
+  "epoch": 13,
+  "eval_commit": "820e34a-dirty",
+  "device": "cuda",
+  "torch_version": "2.15.0+cu132",
+  "preparation_sha256": "d6e632680957e7f27e42ce79c82f4efdc92e03b51c44ab10d811688fdc24c836",
+  "eval_source_sha256": {
+    "eval/external.py": "a78099fa325c175109c046fd6d8945e8e9c9d210bd2d47dc7d356916b0d79285",
+    "data/dataset.py": "d8ae5345a4b2cc0600db59ecc4727d88315a305f8e6efd4585db747ca86cc7ce",
+    "models/build.py": "10cd1c42e8a489c938bf9ced3be03676f3f1838c4101849f163586d533af5b49",
+    "models/temporal_shift.py": "125712727bf2ab4f7d1f1651295c97d48aa187ed64c9a88002c704853b34f0ed",
+    "engine.py": "7dfe6565d6aa80d176b703143d2938e43520f7dfd37afe82102fa3ca3f41935c"
+  },
+  "preprocessing": {
+    "size": 256,
+    "spatial": "aspect-preserving fit; black square padding",
+    "mirrored": false,
+    "temporal": "all decoded frames; no FPS conversion"
+  },
+  "mirror_sensitivity": false,
+  "effective_mirror": false,
+  "canonicalize_handedness": false,
+  "earliest_fraction_at_90pct_full_accuracy": 0.1
+}

@@ -1,0 +1,6 @@
+model,forehand,backhand,serve,volley,smash
+mbv2_noshift_hflip,0.0,0.2,1.0,1.0,0.0
+mbv2_tsm_hflip,0.0,0.0,0.0,1.0,0.0
+mbv3s_noshift_hflip,0.0,1.0,1.0,0.6,0.0
+mbv3s_tsm_hflip,0.0,0.2,1.0,0.8,0.0
+resnet18_noshift_hflip,0.0,0.0,1.0,0.4,0.0

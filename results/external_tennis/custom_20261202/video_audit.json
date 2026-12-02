@@ -1,0 +1,127 @@
+[
+  {
+    "clip": "forehand_01",
+    "frames": 96,
+    "sha256": "c817a7148d35cb863de58acb92a084fc394b08f19849472140e243312768c598"
+  },
+  {
+    "clip": "forehand_02",
+    "frames": 105,
+    "sha256": "1ec32a131c74b9bcadb128f2e4784e9658c48c44ea8b19752bdb36df62ec2bc7"
+  },
+  {
+    "clip": "forehand_03",
+    "frames": 105,
+    "sha256": "597e2a9c543570325aeafebfaa3e77e3ca82477d76244ea4a02e9837f1aa65bb"
+  },
+  {
+    "clip": "forehand_04",
+    "frames": 105,
+    "sha256": "4324a9e4a505e506ff2808348aac201751ffc3e966bd3b4d39906c821c8236dd"
+  },
+  {
+    "clip": "forehand_05",
+    "frames": 105,
+    "sha256": "3c450114e66c33112b449e54910de7477b9422998c7901d66711496011d41714"
+  },
+  {
+    "clip": "backhand_01",
+    "frames": 96,
+    "sha256": "4bfbe3748c71ac0c94e133a6d0693f292680aad3e71716d07b62b89f3347c618"
+  },
+  {
+    "clip": "backhand_02",
+    "frames": 105,
+    "sha256": "e00623c2686d85883d19178c258d912e312a54bbbafea53cc84b3a23969916f7"
+  },
+  {
+    "clip": "backhand_03",
+    "frames": 105,
+    "sha256": "c4c4255fc4e12b5c446f483bea97d995efd9997345a3ad84fa68d485e5d20348"
+  },
+  {
+    "clip": "backhand_04",
+    "frames": 105,
+    "sha256": "f3e94dbd82149437b19448f84c6602e9437bf5104eb2dac8684e8313ffb03f74"
+  },
+  {
+    "clip": "backhand_05",
+    "frames": 105,
+    "sha256": "3dda598f6c5c8be61e884e8be11dce7f4745c65b88ee3d65afd6d1a0786f5a48"
+  },
+  {
+    "clip": "serve_01",
+    "frames": 105,
+    "sha256": "4ac9d66cd5f7ea79f9ca37223d9806177f090a45b9956fedf9bddddf1cb4b1f1"
+  },
+  {
+    "clip": "serve_02",
+    "frames": 105,
+    "sha256": "6e5be4cf83fb7b3cc8ac94cbcec2aa66b02791894147cae0c3c14181de46e127"
+  },
+  {
+    "clip": "serve_03",
+    "frames": 105,
+    "sha256": "2621d785f97667ff7f658f38e2a1fe7fca16465248d639b1384bffb70bf684c4"
+  },
+  {
+    "clip": "serve_04",
+    "frames": 105,
+    "sha256": "734da077f5ab7ae56988a399cde21b2b80628c801db3e1018f3cda3e2c570420"
+  },
+  {
+    "clip": "serve_05",
+    "frames": 105,
+    "sha256": "401a635657082bf786eca9fcb2d46ec53ba5fb94cde10f8a733d7ac2e9823326"
+  },
+  {
+    "clip": "volley_01",
+    "frames": 81,
+    "sha256": "cde3e4c0a3c4927c2038ea4c7758b334e6b53b0fb58d2c74078fabdac106c66d"
+  },
+  {
+    "clip": "volley_02",
+    "frames": 90,
+    "sha256": "30c4cbaf868da5a0d4f72c2e9ee083220331b71932e4172abd987e9fe3dc4898"
+  },
+  {
+    "clip": "volley_03",
+    "frames": 96,
+    "sha256": "871e01f4c25b2ff5a69bc58a849700ac92590fcf8bd92ca2dc5bfb2c0a535fdd"
+  },
+  {
+    "clip": "volley_04",
+    "frames": 96,
+    "sha256": "184e83338384245e48d64d33a829e1a0e8f698dcc55f1172308e5ffadfc13fa7"
+  },
+  {
+    "clip": "volley_05",
+    "frames": 96,
+    "sha256": "d9a1ef711632eb95a094634bd2adedb02d376de4ac73ad2484e0a6634557a0c2"
+  },
+  {
+    "clip": "overhead_01",
+    "frames": 102,
+    "sha256": "9d158b6974355044e822d1a8316ecf2b217b6034be7a6d1a6b7fec7b1faeba4a"
+  },
+  {
+    "clip": "overhead_02",
+    "frames": 102,
+    "sha256": "53f6e24a37b672237827579702cf72c64c190ca64192b6eb7b465b7bc90bafe9"
+  },
+  {
+    "clip": "overhead_03",
+    "frames": 102,
+    "sha256": "21ed93b268368fd7511415332f58c3bbdd1084234af665142779fc43f340c0b1"
+  },
+  {
+    "clip": "overhead_04",
+    "frames": 102,
+    "sha256": "b3c06ac0a422f2496e03a21903050c8e4982e06e95f575139550b795fd30996a"
+  },
+  {
+    "clip": "overhead_05",
+    "frames": 102,
+    "sha256": "2a88c4b1b340f31ff3c777e466292ad814b531800b05ec5dc963e319908ef1d9"
+  }
+]

@@ -25,6 +25,12 @@ GRID = [i / 20 for i in range(1, 21)]
 CORE_CONFIGS = ["mbv2_tsm_hflip", "mbv2_noshift_hflip", "mbv3s_tsm", "mbv3s_noshift"]
 
 
+def configure_precision(allow_tf32=False):
+    """Use full FP32 by default: TF32 can flip close predictions on this small set."""
+    torch.backends.cudnn.allow_tf32 = allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = allow_tf32
+
+
 def core_config(cfg):
     """Use saved training settings, since older V3 names do not imply flip augmentation."""
     if (not cfg["train"].get("hflip", False) or cfg["data"]["num_frames"] != 8
@@ -142,6 +148,8 @@ def evaluate_checkpoint(path, root, device, mirror=False, handedness=None):
                    "classes": classes, "checkpoint": str(path), "checkpoint_sha256": sha256(path),
                    "train_commit": checkpoint.get("commit", "unknown"), "epoch": checkpoint.get("epoch"),
                    "eval_commit": git_commit(), "device": str(device), "torch_version": str(torch.__version__),
+                   "precision": {"cudnn_allow_tf32": torch.backends.cudnn.allow_tf32,
+                                 "matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32},
                    "preparation_sha256": sha256(root / "preparation.json"),
                    "eval_source_sha256": {name: sha256(ROOT / name) for name in
                                           ["eval/external.py", "data/dataset.py", "models/build.py",
@@ -213,10 +221,13 @@ def main():
     parser.add_argument("--data-root", type=Path, default=ROOT / "recordings/external_tennis/prepared_25")
     parser.add_argument("--checkpoints", type=Path, nargs="+", required=True)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--allow-tf32", action="store_true",
+                        help="opt into reduced-precision CUDA operations; default is full FP32")
     parser.add_argument("--mirror", action="store_true", help="separate mirrored sensitivity run")
     parser.add_argument("--handedness", choices=["L", "R"])
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    configure_precision(args.allow_tf32)
     for path in args.checkpoints:
         if not path.is_file():
             parser.error(f"Checkpoint missing: {path}")

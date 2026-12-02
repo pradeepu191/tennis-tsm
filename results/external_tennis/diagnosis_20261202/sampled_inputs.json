@@ -1,0 +1,212 @@
+[
+  {
+    "dataset": "THETIS",
+    "clip_id": "p6_foreflat_s1",
+    "frames": 88,
+    "fps": 18.0,
+    "source_dimensions": [
+      640.0,
+      480.0
+    ],
+    "duration": 4.888888888888889,
+    "sampled_frame_indices_zero_based": [
+      5,
+      16,
+      27,
+      38,
+      49,
+      60,
+      71,
+      82
+    ]
+  },
+  {
+    "dataset": "Custom",
+    "clip_id": "forehand_01",
+    "frames": 96,
+    "fps": 30,
+    "source_dimensions": [
+      1080,
+      1920
+    ],
+    "duration": 3.2,
+    "sampled_frame_indices_zero_based": [
+      6,
+      18,
+      30,
+      42,
+      54,
+      66,
+      78,
+      90
+    ]
+  },
+  {
+    "dataset": "THETIS",
+    "clip_id": "p6_backhand2h_s1",
+    "frames": 89,
+    "fps": 19.0,
+    "source_dimensions": [
+      640.0,
+      480.0
+    ],
+    "duration": 4.684210526315789,
+    "sampled_frame_indices_zero_based": [
+      5,
+      16,
+      27,
+      38,
+      50,
+      61,
+      72,
+      83
+    ]
+  },
+  {
+    "dataset": "Custom",
+    "clip_id": "backhand_01",
+    "frames": 96,
+    "fps": 30,
+    "source_dimensions": [
+      1080,
+      1920
+    ],
+    "duration": 3.2,
+    "sampled_frame_indices_zero_based": [
+      6,
+      18,
+      30,
+      42,
+      54,
+      66,
+      78,
+      90
+    ]
+  },
+  {
+    "dataset": "THETIS",
+    "clip_id": "p6_serflat_s1",
+    "frames": 81,
+    "fps": 18.0,
+    "source_dimensions": [
+      640.0,
+      480.0
+    ],
+    "duration": 4.5,
+    "sampled_frame_indices_zero_based": [
+      5,
+      15,
+      25,
+      35,
+      45,
+      55,
+      65,
+      75
+    ]
+  },
+  {
+    "dataset": "Custom",
+    "clip_id": "serve_01",
+    "frames": 105,
+    "fps": 30,
+    "source_dimensions": [
+      1080,
+      1920
+    ],
+    "duration": 3.5,
+    "sampled_frame_indices_zero_based": [
+      6,
+      19,
+      32,
+      45,
+      59,
+      72,
+      85,
+      98
+    ]
+  },
+  {
+    "dataset": "THETIS",
+    "clip_id": "p6_bvolley_s1",
+    "frames": 73,
+    "fps": 18.0,
+    "source_dimensions": [
+      640.0,
+      480.0
+    ],
+    "duration": 4.055555555555555,
+    "sampled_frame_indices_zero_based": [
+      4,
+      13,
+      22,
+      31,
+      41,
+      50,
+      59,
+      68
+    ]
+  },
+  {
+    "dataset": "Custom",
+    "clip_id": "volley_01",
+    "frames": 81,
+    "fps": 30,
+    "source_dimensions": [
+      1080,
+      1920
+    ],
+    "duration": 2.7,
+    "sampled_frame_indices_zero_based": [
+      5,
+      15,
+      25,
+      35,
+      45,
+      55,
+      65,
+      75
+    ]
+  },
+  {
+    "dataset": "THETIS",
+    "clip_id": "p6_smash_s1",
+    "frames": 88,
+    "fps": 18.0,
+    "source_dimensions": [
+      640.0,
+      480.0
+    ],
+    "duration": 4.888888888888889,
+    "sampled_frame_indices_zero_based": [
+      5,
+      16,
+      27,
+      38,
+      49,
+      60,
+      71,
+      82
+    ]
+  },
+  {
+    "dataset": "Custom",
+    "clip_id": "overhead_01",
+    "frames": 102,
+    "fps": 30,
+    "source_dimensions": [
+      1080,
+      1920
+    ],
+    "duration": 3.4,
+    "sampled_frame_indices_zero_based": [
+      6,
+      19,
+      31,
+      44,
+      57,
+      70,
+      82,
+      95
+    ]
+  }
+]

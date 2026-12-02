@@ -1,0 +1,47 @@
+[
+  {
+    "model": "mbv2_noshift_hflip",
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "max_abs": 0.0005562901496887207,
+    "changed_predictions": 0,
+    "fp32_accuracy": 0.44,
+    "original_accuracy": 0.44,
+    "fp32_changed_clip_ids": []
+  },
+  {
+    "model": "mbv2_tsm_hflip",
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "max_abs": 0.000967860221862793,
+    "changed_predictions": 0,
+    "fp32_accuracy": 0.2,
+    "original_accuracy": 0.2,
+    "fp32_changed_clip_ids": []
+  },
+  {
+    "model": "mbv3s_noshift_hflip",
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "max_abs": 0.07710695266723633,
+    "changed_predictions": 1,
+    "fp32_accuracy": 0.48,
+    "original_accuracy": 0.52,
+    "fp32_changed_clip_ids": [
+      "forehand_04",
+      "volley_04"
+    ]
+  },
+  {
+    "model": "mbv3s_tsm_hflip",
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "max_abs": 0.03596019744873047,
+    "changed_predictions": 1,
+    "fp32_accuracy": 0.36,
+    "original_accuracy": 0.4,
+    "fp32_changed_clip_ids": [
+      "backhand_01"
+    ]
+  }
+]

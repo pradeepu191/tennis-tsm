@@ -1,0 +1,27 @@
+{
+  "torch": "2.15.0+cu132",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "script_sha256": "6a06ca8c4565b4ff11aae3a1953c0582a08c13a109942e201596b4f82bc29107",
+  "dataset_sha256": "d6e632680957e7f27e42ce79c82f4efdc92e03b51c44ab10d811688fdc24c836",
+  "scope": "Exploratory diagnostics only, not a new held-out benchmark. No training or checkpoint selection.",
+  "conditions": [
+    "normal",
+    "reversed",
+    "shuffled",
+    "repeat_middle",
+    "mirror",
+    "center_75pct",
+    "center_50pct",
+    "reflect_padding",
+    "stretch_no_padding",
+    "shift_disabled_same_weights"
+  ],
+  "permutation_seed": 101,
+  "stream_checked_clip_indices": [
+    0,
+    5,
+    10,
+    15,
+    20
+  ]
+}

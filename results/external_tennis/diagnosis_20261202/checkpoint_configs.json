@@ -1,0 +1,402 @@
+[
+  {
+    "model": "mbv2_noshift_hflip",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v2",
+        "pretrained": "imagenet",
+        "shift": "none",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv2_noshift_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv2_noshift_hflip"
+    },
+    "epoch": 6,
+    "val": {
+      "accuracy": 0.6638888888888889,
+      "macro_f1": 0.6295936382601696,
+      "per_class_recall": [
+        0.6666666666666666,
+        0.5444444444444444,
+        0.7666666666666667,
+        0.8166666666666667,
+        0.4
+      ],
+      "confusion": [
+        [
+          60,
+          5,
+          0,
+          21,
+          4
+        ],
+        [
+          18,
+          49,
+          3,
+          20,
+          0
+        ],
+        [
+          8,
+          2,
+          69,
+          0,
+          11
+        ],
+        [
+          6,
+          2,
+          2,
+          49,
+          1
+        ],
+        [
+          2,
+          1,
+          15,
+          0,
+          12
+        ]
+      ]
+    }
+  },
+  {
+    "model": "mbv2_tsm_hflip",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v2",
+        "pretrained": "imagenet",
+        "shift": "causal",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv2_tsm_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv2_tsm_hflip"
+    },
+    "epoch": 13,
+    "val": {
+      "accuracy": 0.675,
+      "macro_f1": 0.6448706624906585,
+      "per_class_recall": [
+        0.7777777777777778,
+        0.8,
+        0.5111111111111111,
+        0.6333333333333333,
+        0.5666666666666667
+      ],
+      "confusion": [
+        [
+          70,
+          13,
+          2,
+          5,
+          0
+        ],
+        [
+          13,
+          72,
+          0,
+          5,
+          0
+        ],
+        [
+          2,
+          5,
+          46,
+          1,
+          36
+        ],
+        [
+          12,
+          10,
+          0,
+          38,
+          0
+        ],
+        [
+          4,
+          2,
+          7,
+          0,
+          17
+        ]
+      ]
+    }
+  },
+  {
+    "model": "mbv3s_noshift_hflip",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v3_small",
+        "pretrained": "imagenet",
+        "shift": "none",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv3s_noshift_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv3s_noshift_hflip"
+    },
+    "epoch": 20,
+    "val": {
+      "accuracy": 0.5944444444444444,
+      "macro_f1": 0.5619358504202113,
+      "per_class_recall": [
+        0.6222222222222222,
+        0.6,
+        0.5888888888888889,
+        0.6833333333333333,
+        0.3333333333333333
+      ],
+      "confusion": [
+        [
+          56,
+          18,
+          1,
+          13,
+          2
+        ],
+        [
+          16,
+          54,
+          5,
+          11,
+          4
+        ],
+        [
+          5,
+          11,
+          53,
+          1,
+          20
+        ],
+        [
+          14,
+          5,
+          0,
+          41,
+          0
+        ],
+        [
+          1,
+          5,
+          14,
+          0,
+          10
+        ]
+      ]
+    }
+  },
+  {
+    "model": "mbv3s_tsm_hflip",
+    "cfg": {
+      "seed": 0,
+      "data": {
+        "frames_root": "/home/denley/tiny_ml/tennis-tsm/data/frames",
+        "splits": "data/splits/subjects.json",
+        "label_map": "data/label_map.yaml",
+        "cv_splits": "data/splits/cv5.json",
+        "num_frames": 8,
+        "resolution": 224,
+        "sampling": "uniform",
+        "handedness": "data/handedness.csv",
+        "canonicalize_handedness": false,
+        "fold": 0
+      },
+      "model": {
+        "backbone": "mobilenet_v3_small",
+        "pretrained": "imagenet",
+        "shift": "causal",
+        "shift_div": 8,
+        "num_classes": 5
+      },
+      "train": {
+        "epochs": 25,
+        "batch_size": 8,
+        "lr": 0.00125,
+        "weight_decay": 0.0005,
+        "momentum": 0.9,
+        "num_workers": 4,
+        "hflip": true
+      },
+      "eval": {
+        "prefix_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "earliness_ratio": 0.9
+      },
+      "bench": {
+        "device": "cpu",
+        "warmup_frames": 20,
+        "timed_frames": 200,
+        "include_preprocessing": true
+      },
+      "name": "mbv3s_tsm_hflip_f0_s0_local_cuda_20261201",
+      "base_name": "mbv3s_tsm_hflip"
+    },
+    "epoch": 16,
+    "val": {
+      "accuracy": 0.6,
+      "macro_f1": 0.5557667439876287,
+      "per_class_recall": [
+        0.6777777777777778,
+        0.7333333333333333,
+        0.6,
+        0.43333333333333335,
+        0.3
+      ],
+      "confusion": [
+        [
+          61,
+          20,
+          2,
+          5,
+          2
+        ],
+        [
+          14,
+          66,
+          7,
+          3,
+          0
+        ],
+        [
+          5,
+          15,
+          54,
+          0,
+          16
+        ],
+        [
+          20,
+          14,
+          0,
+          26,
+          0
+        ],
+        [
+          2,
+          4,
+          15,
+          0,
+          9
+        ]
+      ]
+    }
+  }
+]

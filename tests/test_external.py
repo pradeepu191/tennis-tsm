@@ -14,6 +14,20 @@ from data.prepare_external import collect_clips, prepare
 from eval.external import stream_predictions, evaluate_checkpoint, verify_dataset, core_config
 
 
+def test_full_precision_default():
+    from eval.external import configure_precision
+    previous = (torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32)
+    try:
+        configure_precision()
+        assert not torch.backends.cudnn.allow_tf32
+        assert not torch.backends.cuda.matmul.allow_tf32
+        configure_precision(True)
+        assert torch.backends.cudnn.allow_tf32
+        assert torch.backends.cuda.matmul.allow_tf32
+    finally:
+        torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = previous
+
+
 def test_inventory_uses_remaining_files(tmp_path):
     rows = []
     for label in ["forehand", "backhand", "serve", "volley", "smash"]:

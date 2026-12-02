@@ -1,0 +1,7 @@
+{
+  "model": "mbv2_noshift_hflip",
+  "cudnn_allow_tf32": true,
+  "matmul_allow_tf32": false,
+  "max_abs": 0.0005562901496887207,
+  "changed_predictions": 0
+}

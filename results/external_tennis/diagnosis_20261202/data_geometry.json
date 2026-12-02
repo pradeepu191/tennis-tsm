@@ -1,0 +1,23 @@
+{
+  "custom_frames": {
+    "min": 81,
+    "median": 105.0,
+    "max": 105
+  },
+  "custom_duration_seconds": {
+    "min": 2.7,
+    "median": 3.5,
+    "max": 3.5
+  },
+  "custom_sample_step_seconds_mean": 0.42095238095238097,
+  "thetis_frames": {
+    "min": 24.0,
+    "median": 73.0,
+    "max": 150.0
+  },
+  "padding_fraction": 0.4375,
+  "thetis_prepared_first_image_dimensions": [
+    341,
+    256
+  ]
+}
