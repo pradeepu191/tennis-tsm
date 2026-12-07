@@ -104,6 +104,8 @@ changes are published, this description is ready to adapt:
 > and CPU benchmarking. The README documents dependencies, splits, outputs and
 > historical reproduction limits.
 
-No hosted demo video or report video link is supplied by this workflow. Follow
-[the demo rehearsal guide](../demo/README.md) once Denley's checkpoint is available.
-The real live rehearsal remains a presentation-machine task.
+The [demo video release](https://github.com/pradeepu191/tennis-tsm/releases/tag/demo-v1)
+is available to link from the report. It shows four trained models on ten recorded
+clips. Follow [the demo guide](../demo/README.md) for the uploaded checkpoints and
+the comparison-video generation command. Real live rehearsal remains a
+presentation-machine task.

@@ -76,18 +76,28 @@ test-set uncertainty. Average seeds within folds for paired validation compariso
 
 Separate [recovered four-model held-out results](results/recovered_heldout_20261202/README.md)
 contain one fold/seed per model and retain provenance caveats. They are not
-combined with the 15-run V2 averages. Broad V3 held-out CV and external-recording
-model results are absent. Full mode runs a new balanced study including V3 test
+combined with the 15-run V2 averages. Broad V3 held-out CV is absent. Separate
+[custom-recording evaluations](results/external_tennis/custom_20261202/README.md)
+and [full-FP32 corrections](results/external_tennis/diagnosis_20261202/README.md)
+are available. Full mode runs a new balanced study including V3 test
 evaluations; it does not imply these already exist in the historical results.
 
 ## Demo and checkpoints
 
+**[Watch the 57-second demo](https://github.com/pradeepu191/tennis-tsm/releases/tag/demo-v1).**
+The video compares four trained models on ten recorded clips, with the recorded
+stroke shown separately from each prediction. It includes both correct and
+incorrect predictions and is a recorded-clip replay, not a live-camera benchmark.
+
 `demo/run_video.py` supports recorded videos and a webcam, displaying class
 probabilities and inference latency. See [demo setup and poster rehearsal](demo/README.md).
 
-**Denley holds the trained checkpoints; they are not distributed in this repo.**
-Obtain a trusted `best.pt`, or use weights produced by full reproduction.
-No public weights download or hosted demo video is currently available.
+The four trained MobileNet checkpoints are available in
+[`mobilenet_checkpoints.zip`](exports/custom_20261202/mobilenet_checkpoints.zip).
+The demo guide explains extraction, checkpoint hashes and how to regenerate the
+comparison with `python demo/create_comparison.py`. Regeneration requires the
+local original recordings and frozen prepared dataset; watching the release
+video does not require Python or checkpoints.
 
 ```bash
 # After installing requirements.txt and obtaining trained weights:
