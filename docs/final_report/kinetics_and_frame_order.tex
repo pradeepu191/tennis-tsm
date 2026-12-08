@@ -1,0 +1,76 @@
+% Include immediately after the main THETIS results. Requires graphicx.
+% Copy this file and accuracy_drop.png beside the main .tex file, then use
+% \input{kinetics_and_frame_order}. For a figures subdirectory, adjust the path below.
+% Kinetics sources: cj-dev at f301a8758a5799f51c9b122f8cf999d271311f49,
+% results/mbv2_{tsm,noshift}_{hflip,k400_base,k400}_f*_test.json.
+% Order figure and metrics: denley-dev at e00b21df997ae50e23032380c79dd79a47fe61e9,
+% results/temporal_order_20261202_v2/{aggregate.csv,poster_final/accuracy_drop.png}.
+
+\subsection{Video pretraining improves early and full-clip recognition}
+
+We tested whether video pretraining improved THETIS stroke recognition by
+fine-tuning MobileNetV2 from either ImageNet weights or a Kinetics-400 TSM
+checkpoint. Both Kinetics variants started from the same weights, with temporal
+shift enabled in one model and disabled in the other. We first held our usual
+fine-tuning recipe fixed. We then evaluated a second Kinetics recipe that
+changed the learning rate, dropout, and batch-normalization settings together.
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out THETIS performance for MobileNetV2, in percent.
+Each entry averages five training folds and three seeds, all evaluated on
+the same 288 clips from eight held-out players.}
+\label{tab:tennis-pretraining}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+ & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Macro-F1} \\
+Initialization / recipe & No shift & TSM & No shift & TSM \\
+\hline
+ImageNet / standard & 67.27 & 70.69 & 62.09 & 65.75 \\
+Kinetics / standard & 70.65 & 72.85 & 64.16 & 68.22 \\
+Kinetics / upstream-style & 63.66 & 67.64 & 52.57 & 57.71 \\
+\hline
+\end{tabular}
+\end{table}
+
+With our standard recipe, Kinetics initialization raised full-clip accuracy
+from 70.69\% to 72.85\% for TSM and from 67.27\% to 70.65\% for its
+no-shift counterpart (Table~\ref{tab:tennis-pretraining}). The gain was
+already visible after two of eight sampled frames: TSM accuracy rose from
+51.32\% to 55.88\%, and no-shift accuracy rose from 50.37\% to 55.16\%.
+Both architectures therefore benefited from the video-pretrained weights.
+With the same Kinetics initialization, the standard recipe outperformed
+the upstream-style recipe by 5.21 accuracy points for TSM. This comparison
+measures the combined effect of the recipe changes.
+
+\subsection{Both temporal shift models respond to frame order}
+
+To test whether the models used the sequence of poses within a stroke, we
+evaluated four ImageNet-initialized checkpoints (fold 0, seed 0) on the
+same 288 held-out clips. For each clip we held its eight sampled images
+fixed and changed their order. Reversal was deterministic, and shuffled
+scores were averaged over ten permutations per clip. A separate control
+repeated a single frame eight times, averaging over the eight possible
+source frames.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{accuracy_drop.png}
+\caption{Accuracy loss relative to chronological order, in percentage
+points. Bars show paired 95\% bootstrap intervals from resampling the
+eight test players. The repeated-frame control also removes visual
+variation across poses.}
+\label{fig:tennis-frame-order}
+\end{figure}
+
+Reversing the frames reduced TSM accuracy from 69.10\% to 62.85\% on
+MobileNetV2 and from 58.68\% to 54.86\% on MobileNetV3-Small
+(Figure~\ref{fig:tennis-frame-order}). Shuffling reduced accuracy by
+5.42 and 3.30 points, respectively. Both no-shift models produced the same
+class predictions under reversal and shuffling, as expected when averaging
+independent frame scores. On chronological clips, V3-Small TSM still
+scored below its no-shift counterpart (58.68\% versus 60.07\%).
+Thus, V3-Small learned an order-sensitive prediction function even though
+temporal shift gave it no accuracy advantage in this checkpoint pair.
+The intervals describe variation across players for these four fixed
+checkpoints; the experiment uses one training run per configuration.

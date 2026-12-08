@@ -1,0 +1,167 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,microtype,placeins}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\usepackage{xcolor}
+\urlstyle{same}
+\hypersetup{pdftitle={How Early Can a Model Read a Tennis Stroke?},pdfauthor={Carlos Sanchez, Collin Lung, Deepu Pradeep, Denley Kofoed}}
+\title{How Early Can a Model Read a Tennis Stroke?\\Causal Temporal Shift on MobileNet Backbones}
+\author{Carlos Sanchez \quad Collin Lung \quad Deepu Pradeep \quad Denley Kofoed\\
+Massachusetts Institute of Technology\\6.5940 EfficientML \quad $\cdot$ \quad Final Project Report}
+\begin{document}
+\maketitle
+\begin{abstract}
+A streaming tennis classifier must recognize a stroke while the player is still moving. We evaluated how much a causal Temporal Shift Module (TSM) adds to a classifier that already averages evidence across frames. On 288 THETIS clips from eight held-out players, ImageNet-initialized MobileNetV2 reached 70.69\% accuracy with shift and 67.27\% without it, averaged over 15 training runs per configuration. With shift, four of eight sampled frames yielded 66.78\% accuracy. Kinetics-400 initialization raised eight-frame V2 TSM accuracy to 72.85\%. The smaller MobileNetV3 showed a different pattern: shift reduced five-fold validation accuracy by 2.08 percentage points, even though reversing the input sequence impaired its shift model. Shift added less than half a millisecond per frame on the benchmark CPU. On 25 shadow swings recorded in a new setting, both no-shift checkpoints scored higher. These results distinguish three properties of a streaming recognizer: its sensitivity to frame order, the value of that order for classification, and its ability to transfer to a new camera.
+\end{abstract}
+
+\section{Introduction}
+A raised racket can precede either a serve or a smash. Several frames reveal how the racket arrived there, but waiting for the follow-through delays the prediction. We study this tradeoff using short RGB clips and a five-way classifier. The application is identifying an isolated stroke during practice. Continuous rally analysis would also require locating the stroke boundaries and rejecting intervals in which nobody is swinging.
+
+Our comparison starts with a strong temporal baseline: a 2D network sees several poses and averages its frame scores. This classifier can accumulate evidence as a clip unfolds, although permuting the same frames leaves its final score unchanged. A causal temporal shift \cite{lin} allows the convolution at the current frame to use a subset of features retained from the preceding frame. Pairing the two models lets us ask how much access to sequence order adds beyond seeing several poses. We study that question on MobileNetV2 \cite{sandler} and MobileNetV3-Small \cite{howard}, two backbones designed for efficient inference.
+
+We measure three outcomes: recognition accuracy as frames arrive, the processing cost per frame, and transfer to an independently recorded set of swings. We also intervene directly on frame order and compare image and video pretraining. Together, these tests explain why a model can respond to temporal structure yet perform worse than its simpler baseline.
+
+\section{Data and experimental design}
+\paragraph{Stroke labels and players.}
+THETIS \cite{thetis} contains 1,980 RGB clips from 55 players performing 12 shot types. We grouped flat, open-stance and slice forehands into forehand; three backhand variants into backhand; and flat, kick and slice services into serve. The two volley variants share a label, and smash retains its own. The resulting counts are 495 forehands, 495 backhands, 495 serves, 330 volleys and 165 smashes. A model can therefore gain overall accuracy while missing the least frequent stroke. We report accuracy, macro-F1 (the unweighted mean of the five class F1 scores), and class recall where that distinction matters.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/serve-sequence.pdf}
+\caption{Eight chronological samples from a single THETIS serve. The observation budget counts sampled frames. For example, two frames include the first two samples of the trimmed clip, which can include preparation before the racket accelerates.}
+\label{fig:serve}\end{figure}
+
+Eight players contributed all 288 held-out test clips. We divided the remaining 47 players into five folds, training on four folds and validating on the fifth. Every clip from a player stayed in the same partition. We selected the epoch with highest validation macro-F1. The primary V2 comparison used three seeds on each fold, and the primary V3 comparison used one. For validation, we compare models with matched folds and seeds, averaging seeds within a fold when assessing consistency. For V2 test evaluation, all 15 runs per configuration saw the same eight test players. Their spread captures variation across trained models on this fixed test set.
+
+\paragraph{Inputs and training.}
+We sampled the midpoint of each of eight equal temporal segments (Figure~\ref{fig:serve}). A shared spatial crop and horizontal-flip decision across all frames preserved motion within a clip. Training crops spanned 75--100\% of the frame height; evaluation used a center square crop. Inputs were resized to $224\times224$ and normalized with ImageNet statistics. The standard recipe fine-tuned the backbone and five-class head for 25 epochs using cross-entropy on mean frame logits, SGD with momentum 0.9, batch size 8, initial learning rate 0.00125, weight decay 0.0005, and cosine learning-rate decay. The Kinetics comparison changes initialization and, in a separate condition, the fine-tuning recipe.
+
+\paragraph{How causal shift changes the network.}
+Let $x_t$ denote a residual block's input at sampled frame $t$, with $C$ channels and $q=\lfloor C/8\rfloor$. At a shifted layer, the first convolution receives
+\[
+\widetilde{x}_t=\operatorname{concat}\!\left(x_{t-1}[1{:}q],\; x_t[q+1{:}C]\right).
+\]
+We initialize the previous-frame slice to zeros at the start of each clip. V2 has ten shifted blocks and V3-Small six. A streaming implementation stores only the $q$ channels needed at the next step of each shifted layer. The corresponding no-shift model passes its current features directly to each block. Both models use the same prediction rule after $k$ frames, $\hat y_k=\arg\max_c\sum_{t=1}^{k} z_{t,c}/k$, where $z_{t,c}$ is the logit for stroke $c$. The two models thus have the same temporal averaging rule and the same parameter count within a backbone.
+
+\section{Recognition accuracy and observation time}
+\begin{table}[htbp]\centering
+\caption{ImageNet-initialized models on THETIS. Percentages are means across the stated runs. The single-checkpoint V3 held-out results appear separately in the frame-order and transfer studies.}
+\label{tab:main}
+\begin{tabular}{llrrrr}\toprule
+ & & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Macro-F1 (\%)}\\
+Evaluation & Backbone (runs/model) & No shift & TSM & No shift & TSM\\\midrule
+Validation & V2 (15) & 70.38 & 72.79 & 67.11 & 70.10\\
+Validation & V3-Small (5) & 65.65 & 63.57 & 60.88 & 58.70\\
+Held-out test & V2 (15) & 67.27 & 70.69 & 62.09 & 65.75\\\bottomrule
+\end{tabular}\end{table}
+
+Temporal shift improved V2 validation accuracy in all five folds after averaging the three seeds within each fold. The mean advantage was 2.41 percentage points. On the held-out players it increased accuracy by 3.43 points and macro-F1 by 3.66 points. V3-Small showed a decrease in both measures on validation (Table~\ref{tab:main}). This difference motivated an order-intervention experiment: a smaller backbone might still use frame order even when that dependency lowers its aggregate score.
+
+\paragraph{Where did V2 gain?}
+Table~\ref{tab:confusion} shows how the shift model distributed its predictions across the five classes. On the held-out clips, V2 backhand recall rose from 65.37\% to 72.41\%, improving in 14 of the 15 matched fold/seed pairs. Forehand recall was 65.93\% with either model. Smash remained the hardest class: the shift model classified only 36.39\% of smashes correctly and labeled 58.33\% as serves, averaged over runs. Both strokes involve an overhead motion, and the held-out set contains just 24 smashes. Class-level results from a single checkpoint could give a different impression. For example, the fold-0, seed-0 checkpoint pair used in the order study favored no shift on volleys, whereas mean volley recall across the primary 15-run pairs favored shift (68.33\% versus 61.53\%).
+
+\begin{table}[htbp]\centering
+\caption{Held-out V2 TSM confusion matrix. Each row gives the mean percentage of a true stroke class assigned to each predicted label across the 15 training runs. The same 288 clips were used in every run.}
+\label{tab:confusion}
+\begin{tabular}{lrrrrr}\toprule
+True stroke & Forehand & Backhand & Serve & Volley & Smash\\\midrule
+Forehand & \textbf{65.9} & 12.0 & 5.5 & 15.2 & 1.4\\
+Backhand & 11.4 & \textbf{72.4} & 5.3 & 9.8 & 1.1\\
+Serve & 0.7 & 1.0 & \textbf{86.8} & 1.1 & 10.4\\
+Volley & 12.2 & 15.8 & 2.4 & \textbf{68.3} & 1.2\\
+Smash & 1.4 & 2.8 & 58.3 & 1.1 & \textbf{36.4}\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.83\linewidth]{figures/prefix-validation.pdf}
+\caption{THETIS validation accuracy using the first two, four, six or eight samples of the same chronological sequence. Each curve averages the runs in Table~\ref{tab:main}. All models see the same frames at a given budget.}
+\label{fig:prefix}\end{figure}
+
+\paragraph{How early does the gain appear?}
+On validation, V2 with shift increased from 45.9\% at two frames to 64.7\% at four, 70.9\% at six, and 72.8\% at eight. Its no-shift twin started slightly higher at two frames (46.4\%), then trailed at the remaining budgets. For V3-Small, both curves rose sharply through four frames and were close at six; the TSM curve then fell by about 1.7 points (Figure~\ref{fig:prefix}). A running average can lose accuracy when later frames dilute a distinctive pose. On the V2 held-out test, TSM reached 66.78\% with four frames, 71.53\% with six and 70.69\% with eight. The six-frame maximum was specific to this test set: validation favored eight. These curves use known trimmed-clip durations to determine the sample times. They quantify evidence available at fixed prefixes; a deployed system also needs a sampling cadence and a rule for when to emit a label.
+
+\paragraph{Frame-count and shift-fraction ablations.}
+The five-fold, seed-0 V2 TSM validation mean was 72.44\% with eight frames and a one-eighth shift. Using 16 frames gave 72.63\%. With eight frames, shifting one-sixteenth or one-quarter of the channels gave 71.31\% and 72.99\%, respectively. Doubling the number of convolutional evaluations bought little mean accuracy in this comparison. The shift-fraction differences were also small relative to the variation across folds; these single-seed experiments give limited evidence for choosing a new default.
+
+\input{kinetics_and_frame_order}
+
+\section{Single-thread CPU efficiency}
+For streaming inference we timed one frame at a time on one CPU thread after 200 warm-up frames, then summarized 1,000 timed frames. The benchmark uses a synthetic $640\times480$ input, converts it to a normalized model tensor, executes the network, and updates the shift caches. The separate batch test processes 16 eight-frame clips at once. Table~\ref{tab:cpu} reports the recorded values for all four architectures. The streaming rate is the reciprocal of median latency. It measures inference capacity and omits camera capture, video decoding, and display. The saved benchmark rows specify thread count but omit the CPU model, so absolute latency should be remeasured on the deployment device.
+
+\begin{table}[htbp]\centering
+\caption{CPU efficiency measured under a common protocol. MACs are multiply-accumulates. Peak process memory is resident memory during the streaming benchmark. Peak layer activations estimate the largest single layer's input plus output.}
+\label{tab:cpu}
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{MobileNetV2} & \multicolumn{2}{c}{MobileNetV3-Small}\\
+Metric & No shift & TSM & No shift & TSM\\\midrule
+Median frame latency (ms) & 10.694 & 11.163 & 9.928 & 10.009\\
+Mean frame latency (ms) & 10.74 & 11.17 & 9.95 & 10.02\\
+95th-percentile frame latency (ms) & 10.96 & 11.45 & 10.08 & 10.13\\
+Model-only mean (ms) & 9.33 & 10.04 & 8.59 & 8.65\\
+Preprocessing mean (ms) & 1.31 & 1.31 & 1.31 & 1.31\\
+Streaming frames/s & 93.5 & 89.6 & 100.7 & 99.9\\
+Batch throughput (clips/s) & 3.4 & 3.4 & 11.6 & 11.6\\
+Parameters (millions) & 2.230 & 2.230 & 1.523 & 1.523\\
+MACs/frame (millions) & 326.2 & 326.2 & 61.5 & 61.5\\
+Shift cache (MiB) & 0.000 & 0.103 & 0.000 & 0.025\\
+Peak layer activations (MiB) & 9.19 & 9.19 & 1.72 & 1.72\\
+Peak process memory (MiB) & 482 & 488 & 457 & 456\\\bottomrule
+\end{tabular}\end{table}
+
+Shift changes the source of convolution inputs without adding learned weights or multiply-accumulates. Moving and caching features still costs time: the observed median increment was 0.469 ms/frame for V2 and 0.081 ms/frame for V3-Small. Across backbones, V3-Small TSM used about 81\% fewer MACs than V2 TSM, yet its single-frame median latency was only about 10\% lower. Its throughput advantage was larger in the batched setting (11.6 versus 3.4 clips/s). A device processing one incoming camera frame at a time faces the first tradeoff; a batch service processing stored recordings can exploit the second.
+
+\section{Transfer to a new player and camera}
+We froze the four ImageNet-initialized, fold-0, seed-0 MobileNet checkpoints before evaluation on 25 indoor shadow swings recorded by one player, five per class. The portrait images were fitted into a square with black side padding and sampled at the same eight normalized clip positions. We kept the source framing so the crop would retain the swing. This choice introduced a visible difference from the landscape training footage (Figure~\ref{fig:camera}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.72\linewidth]{figures/forehand-comparison.pdf}
+\caption{A THETIS forehand and a forehand from the external set at sample positions 1, 3, 5 and 7 of eight. The external input shows a lower camera angle and substantial padding. Each row depicts a different swing.}
+\label{fig:camera}\end{figure}
+
+\begin{table}[htbp]\centering
+\caption{Transfer of individual checkpoints. THETIS accuracy uses 288 test clips. External accuracy and macro-F1 use full FP32 inference on the same 25 recordings. One external clip changes accuracy by four points.}
+\label{tab:external}
+\begin{tabular}{llrrr}\toprule
+Backbone & Variant & THETIS accuracy & External correct & External macro-F1\\\midrule
+V2 & No shift & 67.01\% & 11/25 (44\%) & 35.00\%\\
+V2 & TSM & 69.10\% & 5/25 (20\%) & 6.90\%\\
+V3-Small & No shift & 60.07\% & 12/25 (48\%) & 35.91\%\\
+V3-Small & TSM & 58.68\% & 9/25 (36\%) & 21.19\%\\\bottomrule
+\end{tabular}\end{table}
+
+V2 TSM predicted volley for 24 of 25 recordings, correctly identifying all five volleys and none of the other strokes. On THETIS, the same checkpoint recognized 69.10\% of clips across all classes. The paired comparison in Table~\ref{tab:external} holds model weights fixed across datasets. It makes the transfer failure visible, although player identity, camera geometry, background and swing execution changed together. More repetitions from this one session would still leave those factors confounded.
+
+We checked several possible implementation errors. Class order and checkpoint hashes matched across evaluations. On the external diagnostic clips, changing future inputs preserved earlier outputs; frame-by-frame and clip inference gave the same labels on the five checked clips per shift model. Full FP32 inference changed the V3-Small external counts by one correct clip for each model relative to the original TF32-enabled evaluation. We report the FP32 rerun. Mirroring raised V2 TSM accuracy to 36\% on these same clips while lowering V3-Small no-shift accuracy to 28\%. Such sensitivity helps explain why a single framing decision matters, but choosing a preprocessing policy using these 25 labels would require a fresh evaluation set.
+
+\section{Discussion and conclusion}
+The distinction between using motion information and benefiting from it is visible across the experiments. On THETIS, V2 gained accuracy when the shift had access to correctly ordered frames. V3-Small also changed predictions under reversal, even though it lost validation accuracy when shift was introduced. Video-pretrained weights improved both V2 variants, including at the two-frame budget. Several factors therefore contribute to early recognition: appearance in individual poses, diversity across observed poses, and their ordering.
+
+For a THETIS-like camera, V2 with Kinetics initialization and our standard fine-tuning recipe achieved the highest mean held-out score among the tested V2 recipes. For the external recordings, the V3-Small no-shift checkpoint scored highest among the four MobileNets. Eight held-out THETIS players, one external player, and a single fold/seed in the order and transfer studies limit how broadly we can rank models. A subsequent study could vary camera framing within each swing across multiple players. A separate deployment question is whether a confidence threshold chosen on validation can reduce the average number of frames processed while preserving held-out macro-F1. Both questions remain open.
+
+\section{Code, reproducibility and demonstration}
+The \href{https://github.com/pradeepu191/tennis-tsm}{public project repository} contains the MIT-licensed code, model configurations, fixed player splits, evaluation scripts and saved measurements. Its \href{https://github.com/pradeepu191/tennis-tsm/blob/main/docs/reproducibility.md}{reproduction guide} describes setup, dependencies, expected outputs and how to resume a training run. To regenerate the main tables and figures from a fresh clone with Git and Python 3.13:
+\begin{verbatim}
+git clone https://github.com/pradeepu191/tennis-tsm.git
+cd tennis-tsm
+bash scripts/reproduce.sh saved
+\end{verbatim}
+The saved workflow regenerates the primary classification and prefix summaries, paired fold comparisons, benchmarks and a source-hash manifest. We verified report generation for 116 saved runs in 20 cohorts. The alternative command \texttt{bash scripts/reproduce.sh full} downloads THETIS, extracts frames, trains the four primary models, evaluates them and generates new benchmarks. The report uses the archived historical measurements. The \href{https://github.com/pradeepu191/tennis-tsm/tree/f301a8758a5799f51c9b122f8cf999d271311f49/results}{Kinetics outputs} and \href{https://github.com/pradeepu191/tennis-tsm/tree/e00b21df997ae50e23032380c79dd79a47fe61e9/results/temporal_order_20261202_v2}{frame-order predictions, comparisons and figures} are available at their respective experiment commits. These two analyses have separate provenance from the default saved workflow. Some historical checkpoints recorded a training commit with local edits. The archived weights, configurations and predictions permit evaluation of those checkpoints, although the exact training source cannot be reconstructed from the commit alone.
+
+At the poster session we demonstrated the four models labeling swings from recorded video. The \href{https://github.com/user-attachments/assets/0a950995-b7dc-453e-802f-71c5be5e54f1}{57-second demonstration video} shows ten clips with the recorded stroke label and each model's prediction, including disagreements. The \href{https://github.com/pradeepu191/tennis-tsm/releases/tag/demo-v1}{demo release} provides the video, and the \href{https://github.com/pradeepu191/tennis-tsm/tree/main/demo}{demo guide} documents recorded and webcam input. The classifier assigns one of five stroke labels to every input. A live rally counter would additionally need background handling and event localization.
+
+\section*{Team contributions}
+\textbf{Carlos Sanchez} ran CPU efficiency benchmarks and Kinetics-pretraining experiments and developed early-recognition evaluation tooling.
+\par\noindent\textbf{Collin Lung} developed external-data preparation and evaluation tooling, built the reproducibility workflow, and produced the four-model comparison demo.
+\par\noindent\textbf{Deepu Pradeep} implemented the THETIS data and training pipelines, organized subject-disjoint cross-validation, and ran baseline, ablation and held-out evaluations.
+\par\noindent\textbf{Denley Kofoed} provided trained checkpoints, evaluated frame-order interventions, and evaluated and diagnosed model behavior on the external recordings.
+\par All four members contributed equally to the proposal, poster creation and final report.
+
+\begin{thebibliography}{9}
+\bibitem{thetis} S. Gourgari, G. Goudelis, K. Karpouzis, and S. Kollias. THETIS: Three dimensional tennis shots, a human action dataset. \emph{CVPR Workshops}, 2013. \href{https://github.com/THETIS-dataset/dataset}{Dataset and citation}.
+\bibitem{lin} J. Lin, C. Gan, and S. Han. TSM: Temporal shift module for efficient video understanding. \emph{ICCV}, 2019. \href{https://github.com/mit-han-lab/temporal-shift-module}{Official implementation and Kinetics checkpoint}.
+\bibitem{sandler} M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen. MobileNetV2: Inverted residuals and linear bottlenecks. \emph{CVPR}, 2018.
+\bibitem{howard} A. Howard, M. Sandler, G. Chu, et al. Searching for MobileNetV3. \emph{ICCV}, 2019.
+\end{thebibliography}
+\end{document}
